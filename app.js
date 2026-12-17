@@ -65,7 +65,20 @@ function getDefaultDB() {
       { id: 7, name: "BS. Hoàng Minh Tú", specialtyId: 6, degree: "Bác sĩ Răng Hàm Mặt", experience: 7, room: "P.109 - Tầng 1", schedule: "T2 - T6 (08:00 - 17:00)", bio: "Chuyên nha khoa thẩm mỹ, nhổ răng khôn nhẹ nhàng và nha chu." },
       { id: 8, name: "BS. CKII Lê Thị Mai", specialtyId: 9, degree: "Bác sĩ CKII Cơ xương khớp", experience: 14, room: "P.401 - Tầng 4", schedule: "T2 - T6 (07:30 - 16:00)", bio: "Điều trị thoát vị đĩa đệm, thoái hóa khớp gối và đau cổ vai gáy." }
     ],
-    users: [],
+    users: [
+      {
+        id: 1,
+        name: "Quản trị viên MediCare",
+        email: "admin@medicare.vn",
+        phone: "0379086095",
+        dob: "",
+        address: "KCN An Dương, TP. Hải Phòng",
+        password: "123456",
+        role: "admin",
+        status: "active",
+        createdAt: getTodayISO()
+      }
+    ],
     appointments: [],
     reviews: [
       { id: 1, userName: "Nguyễn Minh Quân", doctorId: 1, rating: 5, comment: "Đặt lịch rất nhanh, tới nơi được vào khám đúng giờ, bác sĩ Minh tư vấn vô cùng tận tình.", date: getTodayISO() },
@@ -364,7 +377,7 @@ function renderFooter() {
         <div>
           <h4>Thông tin liên hệ</h4>
           <ul style="font-size:0.9rem;">
-            <li>📞 Hotline: 0379086095 </li>
+            <li>📞 Hotline: 0379 086 095</li>
             <li>✉️ Email: support@medicare.vn</li>
             <li>📍 KCN An Dương, TP. Hải Phòng</li>
             <li>🕒 Hỗ trợ trực tuyến 24/7</li>
@@ -423,7 +436,7 @@ function initChatWidget() {
     body.appendChild(userMsg);
     input.value = "";
 
-    let reply = "Cảm ơn bạn! Bạn có thể đặt lịch tại mục Đặt lịch hoặc gọi hotline 0123 456 789 để được tư vấn nhanh nhất.";
+    let reply = "Cảm ơn bạn! Bạn có thể đặt lịch tại mục Đặt lịch hoặc gọi hotline 0379 086 095 để được tư vấn nhanh nhất.";
     const low = text.toLowerCase();
     if (low.includes("giờ") || low.includes("mở cửa")) {
       reply = "Phòng khám làm việc từ Thứ 2 đến Thứ 7 (07:30 - 17:30). Hệ thống đặt lịch hoạt động 24/7.";
