@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đội ngũ Bác sĩ - MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Đội ngũ Bác sĩ</h1>
+        <p>Tìm kiếm bác sĩ theo tên, chuyên khoa hoặc số năm kinh nghiệm để đặt lịch thuận tiện.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <input
+            type="text"
+            id="doc-search"
+            class="form-control"
+            placeholder="Tìm theo tên bác sĩ, học vị hoặc chuyên môn..."
+          />
+          <select id="doc-specialty" class="form-control" style="max-width:260px;">
+            <option value="">Tất cả chuyên khoa</option>
+          </select>
+          <select id="doc-sort" class="form-control" style="max-width:220px;">
+            <option value="default">Sắp xếp: Mặc định</option>
+            <option value="exp_desc">Kinh nghiệm cao nhất</option>
+            <option value="rating_desc">Đánh giá cao nhất</option>
+          </select>
+          <button type="button" class="btn btn-outline" id="doc-reset">Đặt lại</button>
+        </div>
+
+        <p id="doc-count" style="color:#6b7280;font-size:0.9rem;margin-bottom:18px;"></p>
+        <div class="grid-4" id="doctors-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal xem chi tiết bác sĩ -->
+  <div class="modal-backdrop" id="doctor-detail-modal">
+    <div class="modal-box" style="max-width:580px;">
+      <div class="modal-head">
+        <h3 id="ddm-title">Thông tin bác sĩ</h3>
+        <button type="button" class="modal-close" id="ddm-close">×</button>
+      </div>
+      <div id="ddm-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="ddm-cancel">Đóng</button>
+        <a href="datlich.html" class="btn btn-primary" id="ddm-book">Đặt lịch với bác sĩ này</a>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    initPublicLayout("doctors");
+
+    const db = loadDB();
+    const params = new URLSearchParams(window.location.search);
+    const searchInput = document.getElementById("doc-search");
+    const specSelect = document.getElementById("doc-specialty");
+    const sortSelect = document.getElementById("doc-sort");
+    const resetBtn = document.getElementById("doc-reset");
+    const grid = document.getElementById("doctors-grid");
+    const countText = document.getElementById("doc-count");
+
+    // Đổ danh sách chuyên khoa vào bộ lọc
+    db.specialties.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      specSelect.appendChild(opt);
+    });
+
+    const preSpec = params.get("specialty");
+    if (preSpec) specSelect.value = preSpec;
+
+    function getDoctorRating(doctorId) {
+      const list = db.reviews.filter((r) => Number(r.doctorId) === Number(doctorId));
+      if (!list.length) return { avg: 0, count: 0 };
+      const sum = list.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+      return { avg: sum / list.length, count: list.length };
+    }
+
+    function renderDoctors() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const specId = specSelect.value;
+      const sortMode = sortSelect.value;
+
+      let list = db.doctors.filter((d) => {
+        if (specId && Number(d.specialtyId) !== Number(specId)) return false;
+        if (!keyword) return true;
+        const sp = getSpecialtyById(db, d.specialtyId);
+        return (
+          d.name.toLowerCase().includes(keyword) ||
+          (d.degree || "").toLowerCase().includes(keyword) ||
+          (d.bio || "").toLowerCase().includes(keyword) ||
+          (sp && sp.name.toLowerCase().includes(keyword))
+        );
+      });
+
+      if (sortMode === "exp_desc") {
+        list = [...list].sort((a, b) => Number(b.experience) - Number(a.experience));
+      } else if (sortMode === "rating_desc") {
+        list = [...list].sort((a, b) => getDoctorRating(b.id).avg - getDoctorRating(a.id).avg);
+      }
+
+      countText.textContent = `Hiển thị ${list.length} bác sĩ`;
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="card empty-state" style="grid-column:1 / -1;">
+            <p style="font-size:1.05rem;font-weight:600;color:#374151;margin-bottom:6px;">Không tìm thấy bác sĩ phù hợp</p>
+            <p>Hãy thử thay đổi bộ lọc chuyên khoa hoặc từ khóa tìm kiếm.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((d) => {
+        const sp = getSpecialtyById(db, d.specialtyId);
+        const rate = getDoctorRating(d.id);
+        const rateHtml = rate.count
+          ? `<div style="font-size:0.84rem;color:#d97706;font-weight:600;margin-bottom:10px;">★ ${rate.avg.toFixed(1)} (${rate.count} đánh giá)</div>`
+          : `<div style="font-size:0.82rem;color:#9ca3af;margin-bottom:10px;">Chưa có đánh giá</div>`;
+        return `
+          <div class="card card-hover doctor-card">
+            <div class="doctor-avatar">${escapeHTML(getInitials(d.name))}</div>
+            <div class="doctor-name">${escapeHTML(d.name)}</div>
+            <div><span class="doctor-spec">${escapeHTML(sp ? sp.name : "Đa khoa")}</span></div>
+            ${rateHtml}
+            <div class="doctor-meta">
+              ${escapeHTML(d.degree)} • ${Number(d.experience)} năm KN<br />
+              ${escapeHTML(d.room)}<br />
+              <span style="font-size:0.8rem;color:#4b5563;">${escapeHTML(d.schedule)}</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm btn-detail" data-id="${d.id}" style="flex:1;">Chi tiết</button>
+              <a href="datlich.html?specialty=${d.specialtyId}&doctor=${d.id}" class="btn btn-primary btn-sm" style="flex:1;">Đặt lịch</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn-detail").forEach((btn) => {
+        btn.addEventListener("click", () => openDoctorDetail(btn.dataset.id));
+      });
+    }
+
+    const modal = document.getElementById("doctor-detail-modal");
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("ddm-close").onclick = closeModal;
+    document.getElementById("ddm-cancel").onclick = closeModal;
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    function openDoctorDetail(doctorId) {
+      const d = getDoctorById(db, doctorId);
+      if (!d) return;
+      const sp = getSpecialtyById(db, d.specialtyId);
+      const docReviews = db.reviews.filter((r) => Number(r.doctorId) === Number(d.id));
+
+      document.getElementById("ddm-title").textContent = d.name;
+      document.getElementById("ddm-book").href = `datlich.html?specialty=${d.specialtyId}&doctor=${d.id}`;
+      document.getElementById("ddm-body").innerHTML = `
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:18px;flex-wrap:wrap;">
+          <div class="doctor-avatar" style="margin:0;width:72px;height:72px;font-size:1.35rem;">${escapeHTML(getInitials(d.name))}</div>
+          <div>
+            <span class="doctor-spec">${escapeHTML(sp ? sp.name : "Đa khoa")}</span>
+            <p style="font-weight:600;color:#111827;">${escapeHTML(d.degree)}</p>
+            <p style="font-size:0.88rem;color:#6b7280;">${Number(d.experience)} năm kinh nghiệm</p>
+          </div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.92rem;">
+          <p style="margin-bottom:6px;"><strong>Phòng khám:</strong> ${escapeHTML(d.room)}</p>
+          <p style="margin-bottom:6px;"><strong>Lịch làm việc:</strong> ${escapeHTML(d.schedule)}</p>
+          <p><strong>Giới thiệu:</strong> ${escapeHTML(d.bio || "Bác sĩ giàu kinh nghiệm và tận tâm với người bệnh.")}</p>
+        </div>
+        <h4 style="font-size:0.96rem;margin-bottom:10px;">Đánh giá từ bệnh nhân (${docReviews.length})</h4>
+        ${docReviews.length
+          ? docReviews.map((r) => `
+            <div style="border-top:1px solid #f1f5f9;padding:10px 0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.9rem;">${escapeHTML(r.userName)}</strong>
+                <span class="stars" style="margin:0;font-size:0.85rem;">${renderStars(r.rating)}</span>
+              </div>
+              <p style="font-size:0.88rem;color:#4b5563;margin-top:4px;">${escapeHTML(r.comment)}</p>
+              <small style="color:#9ca3af;">${formatDateVN(r.date)}</small>
+            </div>
+          `).join("")
+          : `<p style="font-size:0.88rem;color:#6b7280;">Chưa có đánh giá nào cho bác sĩ này.</p>`
+        }
+      `;
+      modal.classList.add("open");
+    }
+
+    searchInput.addEventListener("input", renderDoctors);
+    specSelect.addEventListener("change", renderDoctors);
+    sortSelect.addEventListener("change", renderDoctors);
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      specSelect.value = "";
+      sortSelect.value = "default";
+      renderDoctors();
+    });
+
+    renderDoctors();
+  </script>
+</body>
+</html>

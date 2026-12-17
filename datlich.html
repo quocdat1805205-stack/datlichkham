@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đặt lịch khám - MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Đặt lịch khám</h1>
+        <div class="title-line"></div>
+        <p>Điền thông tin để đặt lịch khám với bác sĩ của chúng tôi</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container booking-layout">
+        <!-- Cột trái: Form đặt lịch -->
+        <div class="card" style="padding:28px;">
+          <div id="guest-hint" style="display:none;background:#e8f2ff;border:1px solid #bfdbfe;color:#1e40af;padding:12px 14px;border-radius:8px;font-size:0.88rem;margin-bottom:18px;">
+            💡 Mẹo: <a href="dangnhap.html" style="font-weight:700;text-decoration:underline;">Đăng nhập</a> để tự động điền thông tin cá nhân và theo dõi lịch sử khám bệnh dễ dàng hơn.
+          </div>
+
+          <form id="booking-form" class="form-grid">
+            <div class="form-group">
+              <label for="bk-name">Họ và tên <span style="color:#e53935;">*</span></label>
+              <input type="text" id="bk-name" class="form-control" placeholder="Nhập họ và tên của bạn" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk-phone">Số điện thoại <span style="color:#e53935;">*</span></label>
+              <input type="tel" id="bk-phone" class="form-control" placeholder="Nhập số điện thoại" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk-email">Email <span style="color:#e53935;">*</span></label>
+              <input type="email" id="bk-email" class="form-control" placeholder="Nhập địa chỉ email" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk-dob">Ngày sinh <span style="color:#e53935;">*</span></label>
+              <input type="date" id="bk-dob" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk-specialty">Chuyên khoa <span style="color:#e53935;">*</span></label>
+              <select id="bk-specialty" class="form-control" required>
+                <option value="">Chọn chuyên khoa</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bk-doctor">Bác sĩ <span style="color:#e53935;">*</span></label>
+              <select id="bk-doctor" class="form-control" disabled required>
+                <option value="">Chọn bác sĩ</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bk-date">Ngày khám <span style="color:#e53935;">*</span></label>
+              <input type="date" id="bk-date" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk-time">Giờ khám <span style="color:#e53935;">*</span></label>
+              <select id="bk-time" class="form-control" required>
+                <option value="">Chọn giờ khám</option>
+              </select>
+            </div>
+
+            <div class="form-group form-full">
+              <label for="bk-reason">Lý do khám <span style="color:#e53935;">*</span></label>
+              <textarea
+                id="bk-reason"
+                class="form-control"
+                placeholder="Mô tả triệu chứng hoặc lý do khám bệnh"
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group form-full" id="bk-doc-info" style="display:none;">
+              <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;font-size:0.88rem;color:#374151;"></div>
+            </div>
+
+            <div class="form-full" style="margin-top:6px;">
+              <button type="submit" class="btn btn-primary btn-block" style="padding:12px 20px;">
+                Xác nhận đặt lịch
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Cột phải: Minh họa y tế + Cần hỗ trợ -->
+        <div style="display:flex;flex-direction:column;gap:22px;">
+          <div class="card" style="padding:18px;background:#ffffff;">
+            <svg viewBox="0 0 420 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa đặt lịch khám trực tuyến">
+              <rect width="420" height="290" rx="14" fill="#F2F7FF" />
+              <circle cx="210" cy="145" r="108" fill="#DCEBFF" />
+              <!-- Lịch hẹn -->
+              <rect x="92" y="54" width="212" height="176" rx="16" fill="#FFFFFF" stroke="#BBD6FF" stroke-width="3" />
+              <rect x="92" y="54" width="212" height="46" rx="14" fill="#1677FF" />
+              <rect x="92" y="84" width="212" height="16" fill="#1677FF" />
+              <circle cx="140" cy="54" r="9" fill="#FFFFFF" stroke="#0958D9" stroke-width="3" />
+              <circle cx="256" cy="54" r="9" fill="#FFFFFF" stroke="#0958D9" stroke-width="3" />
+              <rect x="118" y="120" width="38" height="26" rx="6" fill="#E8F2FF" />
+              <rect x="172" y="120" width="38" height="26" rx="6" fill="#E8F2FF" />
+              <rect x="226" y="120" width="38" height="26" rx="6" fill="#22A559" />
+              <path d="M238 133L243 138L253 128" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="118" y="158" width="38" height="26" rx="6" fill="#E8F2FF" />
+              <rect x="172" y="158" width="38" height="26" rx="6" fill="#DBEAFE" stroke="#1677FF" stroke-width="2" />
+              <rect x="226" y="158" width="38" height="26" rx="6" fill="#E8F2FF" />
+              <rect x="118" y="196" width="92" height="12" rx="6" fill="#CBD5E1" />
+              <!-- Khiên chữ thập xanh -->
+              <circle cx="316" cy="204" r="42" fill="#FFFFFF" stroke="#22A559" stroke-width="3" />
+              <path d="M316 184V224M296 204H336" stroke="#22A559" stroke-width="9" stroke-linecap="round" />
+              <!-- Thẻ tim mạch nhỏ -->
+              <rect x="44" y="182" width="76" height="44" rx="10" fill="#FFFFFF" stroke="#F87171" stroke-width="2.5" />
+              <path d="M56 204H68L74 192L82 216L89 199L94 204H108" stroke="#EF4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.15rem;margin-bottom:4px;">Cần hỗ trợ?</h3>
+            <p style="font-size:0.9rem;color:#6b7280;margin-bottom:14px;">Liên hệ với chúng tôi qua:</p>
+
+            <a href="tel:0379086095" class="support-item">
+              <span class="support-dot">📞</span>
+              <span>0379086095</span>
+            </a>
+
+            <a href="mailto:support@medicare.vn" class="support-item">
+              <span class="support-dot">✉️</span>
+              <span>support@medicare.vn</span>
+            </a>
+
+            <button
+              type="button"`
+              id="open-chat-btn"
+              class="support-item"
+              style="width:100%;background:none;border:none;border-top:1px solid #f1f5f9;text-align:left;color:inherit;"
+            >
+              <span class="support-dot">💬</span>
+              <span>Chat trực tuyến</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal đặt lịch thành công -->
+  <div class="modal-backdrop" id="booking-success-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="color:#198746;">✅ Đặt lịch khám thành công</h3>
+        <button type="button" class="modal-close" id="bsm-close">×</button>
+      </div>
+      <div id="bsm-body" style="font-size:0.94rem;color:#374151;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="bsm-new">Đặt lịch khác</button>
+        <a href="user.html" class="btn btn-primary" id="bsm-history">Xem lịch sử khám</a>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    initPublicLayout("booking");
+
+    const TIME_SLOTS = [
+      "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00",
+      "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"
+    ];
+
+    const db = loadDB();
+    const user = getCurrentUser();
+    const params = new URLSearchParams(window.location.search);
+
+    const nameEl = document.getElementById("bk-name");
+    const phoneEl = document.getElementById("bk-phone");
+    const emailEl = document.getElementById("bk-email");
+    const dobEl = document.getElementById("bk-dob");
+    const specEl = document.getElementById("bk-specialty");
+    const docEl = document.getElementById("bk-doctor");
+    const dateEl = document.getElementById("bk-date");
+    const timeEl = document.getElementById("bk-time");
+    const reasonEl = document.getElementById("bk-reason");
+    const docInfoWrap = document.getElementById("bk-doc-info");
+
+    dateEl.min = getTodayISO();
+    dobEl.max = getTodayISO();
+
+    // Tự điền thông tin nếu đã đăng nhập
+    if (user) {
+      nameEl.value = user.name || "";
+      phoneEl.value = user.phone || "";
+      emailEl.value = user.email || "";
+      dobEl.value = user.dob || "";
+    } else {
+      document.getElementById("guest-hint").style.display = "block";
+    }
+
+    // Đổ danh sách chuyên khoa
+    db.specialties.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      specEl.appendChild(opt);
+    });
+
+    function populateDoctors(selectedDocId = "") {
+      const specId = specEl.value;
+      docEl.innerHTML = `<option value="">Chọn bác sĩ</option>`;
+      docInfoWrap.style.display = "none";
+
+      if (!specId) {
+        docEl.disabled = true;
+        refreshTimeSlots();
+        return;
+      }
+
+      const docs = db.doctors.filter((d) => Number(d.specialtyId) === Number(specId));
+      docs.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.name} (${d.degree})`;
+        docEl.appendChild(opt);
+      });
+
+      docEl.disabled = false;
+      if (selectedDocId && docs.some((d) => Number(d.id) === Number(selectedDocId))) {
+        docEl.value = String(selectedDocId);
+        updateDoctorPreview();
+      }
+      refreshTimeSlots();
+    }
+
+    function updateDoctorPreview() {
+      const doc = getDoctorById(db, docEl.value);
+      if (!doc) {
+        docInfoWrap.style.display = "none";
+        return;
+      }
+      docInfoWrap.style.display = "block";
+      docInfoWrap.firstElementChild.innerHTML = `
+        <strong>${escapeHTML(doc.name)}</strong> • ${escapeHTML(doc.room)}<br />
+        Lịch làm việc: ${escapeHTML(doc.schedule)}
+      `;
+    }
+
+    function refreshTimeSlots() {
+      const currentVal = timeEl.value;
+      const latestDB = loadDB();
+      const docId = docEl.value;
+      const dateVal = dateEl.value;
+
+      const bookedTimes = new Set();
+      if (docId && dateVal) {
+        latestDB.appointments.forEach((a) => {
+          if (
+            Number(a.doctorId) === Number(docId) &&
+            a.date === dateVal &&
+            a.status !== "cancelled"
+          ) {
+            bookedTimes.add(a.time);
+          }
+        });
+      }
+
+      timeEl.innerHTML = `<option value="">Chọn giờ khám</option>`;
+      TIME_SLOTS.forEach((slot) => {
+        const opt = document.createElement("option");
+        opt.value = slot;
+        const isTaken = bookedTimes.has(slot);
+        opt.disabled = isTaken;
+        opt.textContent = isTaken ? `${slot} (Đã có người đặt)` : slot;
+        timeEl.appendChild(opt);
+      });
+
+      if (currentVal && !bookedTimes.has(currentVal)) {
+        timeEl.value = currentVal;
+      }
+    }
+
+    specEl.addEventListener("change", () => populateDoctors());
+    docEl.addEventListener("change", () => {
+      updateDoctorPreview();
+      refreshTimeSlots();
+    });
+    dateEl.addEventListener("change", refreshTimeSlots);
+
+    // Áp dụng query string từ trang chủ / dịch vụ / bác sĩ
+    const preSpec = params.get("specialty");
+    const preDoc = params.get("doctor");
+    if (preSpec) {
+      specEl.value = preSpec;
+      populateDoctors(preDoc || "");
+    } else if (preDoc) {
+      const doc = getDoctorById(db, preDoc);
+      if (doc) {
+        specEl.value = String(doc.specialtyId);
+        populateDoctors(String(doc.id));
+      }
+    } else {
+      refreshTimeSlots();
+    }
+
+    // Nút mở Chat trực tuyến
+    document.getElementById("open-chat-btn").addEventListener("click", () => {
+      const panel = document.getElementById("chat-panel");
+      if (panel) panel.classList.add("open");
+    });
+
+    // Modal thành công
+    const successModal = document.getElementById("booking-success-modal");
+    const closeSuccess = () => successModal.classList.remove("open");
+    document.getElementById("bsm-close").onclick = closeSuccess;
+    document.getElementById("bsm-new").onclick = () => {
+      closeSuccess();
+      reasonEl.value = "";
+      timeEl.value = "";
+      refreshTimeSlots();
+    };
+    successModal.addEventListener("click", (e) => {
+      if (e.target === successModal) closeSuccess();
+    });
+
+    // Gửi form đặt lịch
+    document.getElementById("booking-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const patientName = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const email = emailEl.value.trim();
+      const dob = dobEl.value;
+      const specialtyId = Number(specEl.value);
+      const doctorId = Number(docEl.value);
+      const date = dateEl.value;
+      const time = timeEl.value;
+      const reason = reasonEl.value.trim();
+
+      if (!/^[0-9+\s()-]{8,15}$/.test(phone)) {
+        showToast("Vui lòng nhập số điện thoại hợp lệ.", "error");
+        phoneEl.focus();
+        return;
+      }
+
+      if (date < getTodayISO()) {
+        showToast("Ngày khám không được nhỏ hơn ngày hôm nay.", "error");
+        dateEl.focus();
+        return;
+      }
+
+      const latestDB = loadDB();
+      const conflict = latestDB.appointments.some(
+        (a) =>
+          Number(a.doctorId) === doctorId &&
+          a.date === date &&
+          a.time === time &&
+          a.status !== "cancelled"
+      );
+
+      if (conflict) {
+        showToast("Khung giờ này đã có người đặt. Vui lòng chọn giờ khác.", "error");
+        refreshTimeSlots();
+        return;
+      }
+
+      const activeUser = getCurrentUser();
+      const newAppointment = {
+        id: nextId(latestDB.appointments),
+        userId: activeUser ? activeUser.id : null,
+        patientName,
+        phone,
+        email,
+        dob,
+        specialtyId,
+        doctorId,
+        date,
+        time,
+        reason,
+        status: "pending",
+        createdAt: getTodayISO()
+      };
+
+      latestDB.appointments.unshift(newAppointment);
+      saveDB(latestDB);
+
+      const sp = getSpecialtyById(latestDB, specialtyId);
+      const doc = getDoctorById(latestDB, doctorId);
+
+      const historyBtn = document.getElementById("bsm-history");
+      if (activeUser) {
+        historyBtn.href = activeUser.role === "admin" ? "admin.html" : "user.html";
+        historyBtn.textContent = activeUser.role === "admin" ? "Về trang Admin" : "Xem lịch sử khám";
+      } else {
+        historyBtn.href = "dangnhap.html";
+        historyBtn.textContent = "Đăng nhập để theo dõi";
+      }
+
+      document.getElementById("bsm-body").innerHTML = `
+        <p style="margin-bottom:14px;">Yêu cầu đặt lịch của bạn đã được ghi nhận và đang ở trạng thái <strong>Chờ xác nhận</strong>.</p>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;display:grid;gap:6px;">
+          <div><strong>Mã lịch hẹn:</strong> #${newAppointment.id}</div>
+          <div><strong>Bệnh nhân:</strong> ${escapeHTML(patientName)}</div>
+          <div><strong>Chuyên khoa:</strong> ${escapeHTML(sp ? sp.name : "")}</div>
+          <div><strong>Bác sĩ:</strong> ${escapeHTML(doc ? doc.name : "")} ${doc ? `(${escapeHTML(doc.room)})` : ""}</div>
+          <div><strong>Thời gian khám:</strong> ${escapeHTML(time)} — ${formatDateVN(date)}</div>
+        </div>
+      `;
+
+      showToast(`Đặt lịch thành công! Mã lịch hẹn #${newAppointment.id}`, "success");
+      successModal.classList.add("open");
+      refreshTimeSlots();
+    });
+  </script>
+</body>
+</html>

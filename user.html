@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trang Bệnh nhân - MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .user-hero-card {
+      background: linear-gradient(135deg, #1677ff 0%, #3b93ff 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 26px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 28px rgba(22, 119, 255, 0.22);
+    }
+    .user-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .user-avatar-lg {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .star-picker {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .star-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      font-size: 1.25rem;
+      color: #cbd5e1;
+      transition: var(--transition);
+    }
+    .star-btn.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #f59e0b;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="section" style="padding-top:34px;">
+      <div class="container">
+        <!-- Màn hình yêu cầu đăng nhập -->
+        <div id="user-guest-guard" class="card empty-state" style="display:none;max-width:520px;margin:40px auto;padding:40px 28px;">
+          <div style="font-size:2.6rem;margin-bottom:10px;">🔒</div>
+          <h1 style="font-size:1.45rem;margin-bottom:8px;">Vui lòng đăng nhập</h1>
+          <p style="margin-bottom:22px;">Bạn cần đăng nhập tài khoản bệnh nhân để xem lịch sử đặt khám, gửi đánh giá và cập nhật hồ sơ cá nhân.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="dangnhap.html" class="btn btn-primary">Đăng nhập ngay</a>
+            <a href="index.html" class="btn btn-outline">Về trang chủ</a>
+          </div>
+        </div>
+
+        <!-- Nội dung chính cho người dùng đã đăng nhập -->
+        <div id="user-portal-content" style="display:none;">
+          <div id="admin-notice-bar" style="display:none;background:#e8f2ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:0.9rem;">
+            Bạn đang đăng nhập với quyền <strong>Quản trị viên</strong>.
+            <a href="admin.html" style="font-weight:700;text-decoration:underline;margin-left:6px;">Mở trang MediCare Admin →</a>
+          </div>
+
+          <!-- Banner thông tin bệnh nhân -->
+          <div class="user-hero-card">
+            <div class="user-hero-left">
+              <div class="user-avatar-lg" id="uh-avatar">MC</div>
+              <div>
+                <h1 style="font-size:1.55rem;font-weight:800;margin-bottom:2px;" id="uh-name">Bệnh nhân</h1>
+                <p style="opacity:0.92;font-size:0.92rem;" id="uh-email"></p>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="datlich.html" class="btn btn-green">+ Đặt lịch khám mới</a>
+              <button type="button" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.45);" id="uh-logout">Đăng xuất</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI nhỏ -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#e8f2ff;color:#1677ff;">📅</div>
+              <div>
+                <div class="kpi-val" id="kpi-total">0</div>
+                <div class="kpi-label">Tổng lịch khám</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">⏳</div>
+              <div>
+                <div class="kpi-val" id="kpi-pending">0</div>
+                <div class="kpi-label">Chờ xác nhận</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#e8f7ef;color:#198746;">✅</div>
+              <div>
+                <div class="kpi-val" id="kpi-confirmed">0</div>
+                <div class="kpi-label">Đã xác nhận</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#f3e8ff;color:#7e22ce;">⭐</div>
+              <div>
+                <div class="kpi-val" id="kpi-reviews">0</div>
+                <div class="kpi-label">Đánh giá đã gửi</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs điều hướng -->
+          <div class="portal-tabs" role="tablist">
+            <button type="button" class="portal-tab active" data-tab="appointments">📋 Lịch sử đặt khám</button>
+            <button type="button" class="portal-tab" data-tab="reviews">⭐ Đánh giá bác sĩ</button>
+            <button type="button" class="portal-tab" data-tab="profile">👤 Hồ sơ cá nhân</button>
+          </div>
+
+          <!-- Tab 1: Lịch sử đặt khám -->
+          <div class="tab-pane active" id="pane-appointments">
+            <div class="filter-bar">
+              <input type="text" id="ua-search" class="form-control" placeholder="Tìm theo mã lịch, chuyên khoa, bác sĩ hoặc lý do..." />
+              <select id="ua-status" class="form-control" style="max-width:220px;">
+                <option value="">Tất cả trạng thái</option>
+                <option value="pending">Chờ xác nhận</option>
+                <option value="confirmed">Đã xác nhận</option>
+                <option value="cancelled">Đã hủy</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã</th>
+                    <th>Chuyên khoa</th>
+                    <th>Bác sĩ</th>
+                    <th>Ngày khám</th>
+                    <th>Giờ</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="ua-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 2: Đánh giá bác sĩ -->
+          <div class="tab-pane" id="pane-reviews">
+            <div class="grid-2" style="align-items:start;">
+              <div class="card">
+                <h2 style="font-size:1.2rem;margin-bottom:6px;">Gửi đánh giá mới</h2>
+                <p style="font-size:0.88rem;color:#6b7280;margin-bottom:18px;">Chia sẻ trải nghiệm khám bệnh để giúp người bệnh khác lựa chọn tốt hơn.</p>
+
+                <form id="review-form" style="display:grid;gap:14px;">
+                  <div class="form-group">
+                    <label for="rv-doctor">Chọn bác sĩ <span style="color:#e53935;">*</span></label>
+                    <select id="rv-doctor" class="form-control" required></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Mức độ hài lòng <span style="color:#e53935;">*</span></label>
+                    <div class="star-picker" id="star-picker">
+                      <button type="button" class="star-btn active" data-val="1">★</button>
+                      <button type="button" class="star-btn active" data-val="2">★</button>
+                      <button type="button" class="star-btn active" data-val="3">★</button>
+                      <button type="button" class="star-btn active" data-val="4">★</button>
+                      <button type="button" class="star-btn active" data-val="5">★</button>
+                    </div>
+                    <input type="hidden" id="rv-rating" value="5" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="rv-comment">Nhận xét chi tiết <span style="color:#e53935;">*</span></label>
+                    <textarea id="rv-comment" class="form-control" placeholder="Bác sĩ tư vấn thế nào? Thời gian chờ có nhanh không?" required></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary btn-block">Gửi đánh giá</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h2 style="font-size:1.2rem;margin-bottom:14px;">Đánh giá bạn đã gửi</h2>
+                <div id="my-reviews-list" style="display:grid;gap:12px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Hồ sơ cá nhân & Đổi mật khẩu -->
+          <div class="tab-pane" id="pane-profile">
+            <div class="grid-2" style="align-items:start;">
+              <div class="card">
+                <h2 style="font-size:1.2rem;margin-bottom:16px;">Cập nhật thông tin cá nhân</h2>
+                <form id="profile-form" style="display:grid;gap:14px;">
+                  <div class="form-group">
+                    <label for="pf-name">Họ và tên <span style="color:#e53935;">*</span></label>
+                    <input type="text" id="pf-name" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pf-email">Email (không thể thay đổi)</label>
+                    <input type="email" id="pf-email" class="form-control" disabled />
+                  </div>
+                  <div class="form-grid" style="gap:12px;">
+                    <div class="form-group">
+                      <label for="pf-phone">Số điện thoại <span style="color:#e53935;">*</span></label>
+                      <input type="tel" id="pf-phone" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="pf-dob">Ngày sinh</label>
+                      <input type="date" id="pf-dob" class="form-control" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="pf-address">Địa chỉ</label>
+                    <input type="text" id="pf-address" class="form-control" placeholder="Quận/Huyện, Tỉnh/Thành phố" />
+                  </div>
+                  <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h2 style="font-size:1.2rem;margin-bottom:16px;">Đổi mật khẩu</h2>
+                <form id="password-form" style="display:grid;gap:14px;">
+                  <div class="form-group">
+                    <label for="pw-old">Mật khẩu hiện tại <span style="color:#e53935;">*</span></label>
+                    <input type="password" id="pw-old" class="form-control" placeholder="Nhập mật khẩu hiện tại" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pw-new">Mật khẩu mới <span style="color:#e53935;">*</span></label>
+                    <input type="password" id="pw-new" class="form-control" placeholder="Ít nhất 6 ký tự" minlength="6" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pw-confirm">Xác nhận mật khẩu mới <span style="color:#e53935;">*</span></label>
+                    <input type="password" id="pw-confirm" class="form-control" placeholder="Nhập lại mật khẩu mới" minlength="6" required />
+                  </div>
+                  <button type="submit" class="btn btn-green">Cập nhật mật khẩu</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal chi tiết lịch hẹn -->
+  <div class="modal-backdrop" id="appt-detail-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="adm-title">Chi tiết lịch hẹn</h3>
+        <button type="button" class="modal-close" id="adm-close">×</button>
+      </div>
+      <div id="adm-body" style="font-size:0.93rem;color:#374151;display:grid;gap:8px;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="adm-ok">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    initPublicLayout("");
+
+    let currentUser = getCurrentUser();
+    const guestGuard = document.getElementById("user-guest-guard");
+    const portalContent = document.getElementById("user-portal-content");
+
+    if (!currentUser) {
+      guestGuard.style.display = "block";
+    } else {
+      portalContent.style.display = "block";
+      if (currentUser.role === "admin") {
+        document.getElementById("admin-notice-bar").style.display = "block";
+      }
+      initUserPortal();
+    }
+
+    function isLocalRemembered() {
+      try {
+        return Boolean(localStorage.getItem(SESSION_KEY));
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function getUserAppointments(db) {
+      const emailLow = String(currentUser.email || "").toLowerCase();
+      return db.appointments.filter((a) => {
+        if (a.userId !== null && a.userId !== undefined && Number(a.userId) === Number(currentUser.id)) {
+          return true;
+        }
+        return emailLow && String(a.email || "").toLowerCase() === emailLow;
+      });
+    }
+
+    function getUserReviews(db) {
+      return db.reviews.filter(
+        (r) =>
+          (r.userId && Number(r.userId) === Number(currentUser.id)) ||
+          String(r.userName || "").trim().toLowerCase() === String(currentUser.name || "").trim().toLowerCase()
+      );
+    }
+
+    function initUserPortal() {
+      document.getElementById("uh-logout").addEventListener("click", logoutUser);
+
+      // Chuyển tab
+      const tabBtns = document.querySelectorAll(".portal-tab");
+      const panes = document.querySelectorAll(".tab-pane");
+      function switchTab(tabName) {
+        tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+        panes.forEach((p) => p.classList.toggle("active", p.id === `pane-${tabName}`));
+      }
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Chọn số sao đánh giá
+      const starBtns = document.querySelectorAll(".star-btn");
+      const ratingInput = document.getElementById("rv-rating");
+      function setRatingUI(val) {
+        ratingInput.value = String(val);
+        starBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.val) <= Number(val)));
+      }
+      starBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setRatingUI(btn.dataset.val));
+      });
+
+      // Modal chi tiết
+      const detailModal = document.getElementById("appt-detail-modal");
+      const closeDetail = () => detailModal.classList.remove("open");
+      document.getElementById("adm-close").onclick = closeDetail;
+      document.getElementById("adm-ok").onclick = closeDetail;
+      detailModal.addEventListener("click", (e) => {
+        if (e.target === detailModal) closeDetail();
+      });
+
+      function openApptDetail(apptId) {
+        const db = loadDB();
+        const a = db.appointments.find((item) => Number(item.id) === Number(apptId));
+        if (!a) return;
+        const sp = getSpecialtyById(db, a.specialtyId);
+        const doc = getDoctorById(db, a.doctorId);
+
+        document.getElementById("adm-title").textContent = `Chi tiết lịch hẹn #${a.id}`;
+        document.getElementById("adm-body").innerHTML = `
+          <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;display:grid;gap:7px;">
+            <div><strong>Trạng thái:</strong> ${statusBadge(a.status)}</div>
+            <div><strong>Bệnh nhân:</strong> ${escapeHTML(a.patientName)}</div>
+            <div><strong>Số điện thoại:</strong> ${escapeHTML(a.phone)}</div>
+            <div><strong>Email:</strong> ${escapeHTML(a.email)}</div>
+            <div><strong>Ngày sinh:</strong> ${formatDateVN(a.dob) || "Chưa cập nhật"}</div>
+            <div><strong>Chuyên khoa:</strong> ${escapeHTML(sp ? sp.name : "(Đã xóa)")}</div>
+            <div><strong>Bác sĩ:</strong> ${escapeHTML(doc ? doc.name : "(Đã xóa)")} ${doc ? `— ${escapeHTML(doc.room)}` : ""}</div>
+            <div><strong>Thời gian khám:</strong> ${escapeHTML(a.time)} — ${formatDateVN(a.date)}</div>
+            <div><strong>Lý do khám:</strong> ${escapeHTML(a.reason || "Không có ghi chú")}</div>
+            <div><strong>Ngày tạo:</strong> ${formatDateVN(a.createdAt)}</div>
+          </div>
+        `;
+        detailModal.classList.add("open");
+      }
+
+      function refreshHeaderSummary() {
+        const db = loadDB();
+        const myAppts = getUserAppointments(db);
+        const myReviews = getUserReviews(db);
+
+        document.getElementById("uh-avatar").textContent = getInitials(currentUser.name);
+        document.getElementById("uh-name").textContent = currentUser.name;
+        document.getElementById("uh-email").textContent = `${currentUser.email} • ${currentUser.phone || "Chưa cập nhật SĐT"}`;
+
+        document.getElementById("kpi-total").textContent = myAppts.length;
+        document.getElementById("kpi-pending").textContent = myAppts.filter((a) => a.status === "pending").length;
+        document.getElementById("kpi-confirmed").textContent = myAppts.filter((a) => a.status === "confirmed").length;
+        document.getElementById("kpi-reviews").textContent = myReviews.length;
+      }
+
+      function populateDoctorsSelect() {
+        const db = loadDB();
+        const select = document.getElementById("rv-doctor");
+        const prev = select.value;
+        select.innerHTML = `<option value="">-- Chọn bác sĩ đã khám --</option>` +
+          db.doctors.map((d) => {
+            const sp = getSpecialtyById(db, d.specialtyId);
+            return `<option value="${d.id}">${escapeHTML(d.name)} (${escapeHTML(sp ? sp.name : "Đa khoa")})</option>`;
+          }).join("");
+        if (prev) select.value = prev;
+      }
+
+      function renderAppointments() {
+        const db = loadDB();
+        const q = document.getElementById("ua-search").value.trim().toLowerCase();
+        const statusFilter = document.getElementById("ua-status").value;
+
+        let list = getUserAppointments(db);
+        if (statusFilter) list = list.filter((a) => a.status === statusFilter);
+        if (q) {
+          list = list.filter((a) => {
+            const sp = getSpecialtyById(db, a.specialtyId);
+            const doc = getDoctorById(db, a.doctorId);
+            return (
+              String(a.id).includes(q) ||
+              (sp && sp.name.toLowerCase().includes(q)) ||
+              (doc && doc.name.toLowerCase().includes(q)) ||
+              String(a.reason || "").toLowerCase().includes(q)
+            );
+          });
+        }
+
+        const tbody = document.getElementById("ua-tbody");
+        if (!list.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-state">
+                Bạn chưa có lịch khám nào phù hợp. <a href="datlich.html" style="color:#1677ff;font-weight:600;">Đặt lịch ngay →</a>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = list.map((a) => {
+          const sp = getSpecialtyById(db, a.specialtyId);
+          const doc = getDoctorById(db, a.doctorId);
+          return `
+            <tr>
+              <td><strong>#${a.id}</strong></td>
+              <td>${escapeHTML(sp ? sp.name : "(Đã xóa)")}</td>
+              <td>${escapeHTML(doc ? doc.name : "(Đã xóa)")}</td>
+              <td>${formatDateVN(a.date)}</td>
+              <td>${escapeHTML(a.time)}</td>
+              <td>${statusBadge(a.status)}</td>
+              <td>
+                <div class="action-group">
+                  <button type="button" class="btn btn-outline btn-sm btn-view-appt" data-id="${a.id}">Chi tiết</button>
+                  ${a.status === "pending"
+                    ? `<button type="button" class="btn btn-danger btn-sm btn-cancel-appt" data-id="${a.id}">Hủy lịch</button>`
+                    : ""
+                  }
+                  ${a.status === "confirmed" && doc
+                    ? `<button type="button" class="btn btn-warning btn-sm btn-rate-doc" data-doc="${doc.id}">Đánh giá</button>`
+                    : ""
+                  }
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll(".btn-view-appt").forEach((b) => {
+          b.onclick = () => openApptDetail(b.dataset.id);
+        });
+        tbody.querySelectorAll(".btn-cancel-appt").forEach((b) => {
+          b.onclick = () => {
+            const id = Number(b.dataset.id);
+            openConfirmModal(
+              "Hủy lịch khám",
+              `Bạn có chắc chắn muốn hủy lịch hẹn #${id}?`,
+              () => {
+                const latest = loadDB();
+                const target = latest.appointments.find((x) => Number(x.id) === id);
+                if (target && target.status === "pending") {
+                  target.status = "cancelled";
+                  saveDB(latest);
+                  showToast(`Đã hủy lịch hẹn #${id}.`, "info");
+                  refreshHeaderSummary();
+                  renderAppointments();
+                }
+              }
+            );
+          };
+        });
+        tbody.querySelectorAll(".btn-rate-doc").forEach((b) => {
+          b.onclick = () => {
+            document.getElementById("rv-doctor").value = b.dataset.doc;
+            switchTab("reviews");
+            document.getElementById("rv-comment").focus();
+          };
+        });
+      }
+
+      function renderReviews() {
+        const db = loadDB();
+        const list = getUserReviews(db);
+        const container = document.getElementById("my-reviews-list");
+        if (!list.length) {
+          container.innerHTML = `<p class="empty-state" style="padding:20px;">Bạn chưa gửi đánh giá nào.</p>`;
+          return;
+        }
+        container.innerHTML = list.map((r) => {
+          const doc = getDoctorById(db, r.doctorId);
+          return `
+            <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;background:#f8fafc;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.93rem;">${escapeHTML(doc ? doc.name : "Bác sĩ MediCare")}</strong>
+                <span class="stars" style="margin:0;font-size:0.9rem;">${renderStars(r.rating)}</span>
+              </div>
+              <p style="font-size:0.9rem;color:#4b5563;margin:6px 0 8px;">${escapeHTML(r.comment)}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <small style="color:#9ca3af;">${formatDateVN(r.date)}</small>
+                <button type="button" class="btn btn-outline btn-sm btn-del-rv" data-id="${r.id}" style="color:#e53935;border-color:#fecaca;">Xóa</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".btn-del-rv").forEach((btn) => {
+          btn.onclick = () => {
+            const id = Number(btn.dataset.id);
+            openConfirmModal("Xóa đánh giá", "Bạn muốn xóa đánh giá này?", () => {
+              const latest = loadDB();
+              latest.reviews = latest.reviews.filter((r) => Number(r.id) !== id);
+              saveDB(latest);
+              showToast("Đã xóa đánh giá.", "info");
+              refreshHeaderSummary();
+              renderReviews();
+            });
+          };
+        });
+      }
+
+      function fillProfileForm() {
+        document.getElementById("pf-name").value = currentUser.name || "";
+        document.getElementById("pf-email").value = currentUser.email || "";
+        document.getElementById("pf-phone").value = currentUser.phone || "";
+        document.getElementById("pf-dob").value = currentUser.dob || "";
+        document.getElementById("pf-dob").max = getTodayISO();
+        document.getElementById("pf-address").value = currentUser.address || "";
+      }
+
+      // Gửi đánh giá mới
+      document.getElementById("review-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const doctorId = Number(document.getElementById("rv-doctor").value);
+        const rating = Number(ratingInput.value);
+        const comment = document.getElementById("rv-comment").value.trim();
+
+        if (!doctorId) {
+          showToast("Vui lòng chọn bác sĩ cần đánh giá.", "error");
+          return;
+        }
+        if (!comment) {
+          showToast("Vui lòng nhập nhận xét chi tiết.", "error");
+          return;
+        }
+
+        const latest = loadDB();
+        latest.reviews.unshift({
+          id: nextId(latest.reviews),
+          userId: currentUser.id,
+          userName: currentUser.name,
+          doctorId,
+          rating,
+          comment,
+          date: getTodayISO()
+        });
+        saveDB(latest);
+
+        document.getElementById("rv-comment").value = "";
+        setRatingUI(5);
+        showToast("Cảm ơn bạn đã gửi đánh giá!", "success");
+        refreshHeaderSummary();
+        renderReviews();
+      });
+
+      // Cập nhật hồ sơ
+      document.getElementById("profile-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("pf-name").value.trim();
+        const phone = document.getElementById("pf-phone").value.trim();
+        const dob = document.getElementById("pf-dob").value;
+        const address = document.getElementById("pf-address").value.trim();
+
+        if (!/^[0-9+\s()-]{8,15}$/.test(phone)) {
+          showToast("Số điện thoại không hợp lệ.", "error");
+          return;
+        }
+
+        const latest = loadDB();
+        const target = latest.users.find((u) => Number(u.id) === Number(currentUser.id));
+        if (!target) return;
+
+        target.name = name;
+        target.phone = phone;
+        target.dob = dob;
+        target.address = address;
+        saveDB(latest);
+
+        currentUser = target;
+        setCurrentUser(target, isLocalRemembered());
+        renderHeader("");
+        refreshHeaderSummary();
+        renderReviews();
+        showToast("Đã cập nhật hồ sơ cá nhân.", "success");
+      });
+
+      // Đổi mật khẩu
+      document.getElementById("password-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const oldPw = document.getElementById("pw-old").value;
+        const newPw = document.getElementById("pw-new").value;
+        const confirmPw = document.getElementById("pw-confirm").value;
+
+        const latest = loadDB();
+        const target = latest.users.find((u) => Number(u.id) === Number(currentUser.id));
+        if (!target) return;
+
+        if (target.password !== oldPw) {
+          showToast("Mật khẩu hiện tại không đúng.", "error");
+          return;
+        }
+        if (newPw.length < 6) {
+          showToast("Mật khẩu mới phải có ít nhất 6 ký tự.", "error");
+          return;
+        }
+        if (newPw !== confirmPw) {
+          showToast("Mật khẩu xác nhận không khớp.", "error");
+          return;
+        }
+
+        target.password = newPw;
+        saveDB(latest);
+        currentUser = target;
+        setCurrentUser(target, isLocalRemembered());
+        e.target.reset();
+        showToast("Đổi mật khẩu thành công!", "success");
+      });
+
+      // Bộ lọc lịch sử
+      document.getElementById("ua-search").addEventListener("input", renderAppointments);
+      document.getElementById("ua-status").addEventListener("change", renderAppointments);
+
+      refreshHeaderSummary();
+      populateDoctorsSelect();
+      renderAppointments();
+      renderReviews();
+      fillProfileForm();
+    }
+  </script>
+</body>
+</html>

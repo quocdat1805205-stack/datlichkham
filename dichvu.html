@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dịch vụ &amp; Chuyên khoa - MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Dịch vụ &amp; Chuyên khoa</h1>
+        <p>Tra cứu danh sách các chuyên khoa đang tiếp nhận đặt lịch trực tuyến tại MediCare.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <input
+            type="text"
+            id="spec-search"
+            class="form-control"
+            placeholder="Tìm kiếm chuyên khoa (ví dụ: Tim mạch, Nhi khoa, Da liễu...)"
+          />
+          <button type="button" class="btn btn-outline" id="spec-reset">Xóa lọc</button>
+        </div>
+
+        <div class="grid-3" id="services-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Tiện ích khi đặt khám tại MediCare</h2>
+          <div class="title-line"></div>
+          <p class="section-subtitle">Đồng bộ dữ liệu trực tuyến giữa bệnh nhân, bác sĩ và bộ phận điều phối lịch hẹn.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon-box">⏱️</div>
+            <h3 style="margin-bottom:8px;">Không xếp hàng chờ đợi</h3>
+            <p style="color:#6b7280;font-size:0.93rem;">Chủ động chọn ngày và khung giờ phù hợp ngay trên trình duyệt, đến khám đúng giờ hẹn.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">🧑‍⚕️</div>
+            <h3 style="margin-bottom:8px;">Tự chọn bác sĩ chuyên khoa</h3>
+            <p style="color:#6b7280;font-size:0.93rem;">Xem rõ học vị, số năm kinh nghiệm, phòng khám và lịch làm việc trước khi đăng ký.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">📋</div>
+            <h3 style="margin-bottom:8px;">Lưu lịch sử khám trực tuyến</h3>
+            <p style="color:#6b7280;font-size:0.93rem;">Theo dõi trạng thái chờ xác nhận, đã xác nhận hoặc hủy lịch dễ dàng trong trang cá nhân.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    initPublicLayout("services");
+
+    const db = loadDB();
+    const grid = document.getElementById("services-grid");
+    const searchInput = document.getElementById("spec-search");
+    const resetBtn = document.getElementById("spec-reset");
+
+    function renderSpecialties() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const list = db.specialties.filter((s) => {
+        if (!keyword) return true;
+        return (
+          s.name.toLowerCase().includes(keyword) ||
+          (s.desc || "").toLowerCase().includes(keyword)
+        );
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="card empty-state" style="grid-column:1 / -1;">
+            <p style="font-size:1.05rem;font-weight:600;color:#374151;margin-bottom:6px;">Không tìm thấy chuyên khoa phù hợp</p>
+            <p>Vui lòng thử lại với từ khóa khác.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((s) => {
+        const docCount = db.doctors.filter((d) => Number(d.specialtyId) === Number(s.id)).length;
+        return `
+          <div class="card card-hover specialty-card" style="display:flex;flex-direction:column;">
+            <div class="icon-box">${escapeHTML(s.icon || "🏥")}</div>
+            <h3>${escapeHTML(s.name)}</h3>
+            <p style="flex:1;">${escapeHTML(s.desc || "Khám và tư vấn chuyên sâu cùng đội ngũ bác sĩ MediCare.")}</p>
+            <div style="font-size:0.84rem;color:#4b5563;margin-bottom:14px;">
+              Hiện có <strong>${docCount}</strong> bác sĩ phụ trách
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="datlich.html?specialty=${s.id}" class="btn btn-primary btn-sm" style="flex:1;">Đặt lịch ngay</a>
+              <a href="bacsi.html?specialty=${s.id}" class="btn btn-outline btn-sm" style="flex:1;">Xem bác sĩ</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", renderSpecialties);
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderSpecialties();
+      searchInput.focus();
+    });
+
+    renderSpecialties();
+  </script>
+</body>
+</html>

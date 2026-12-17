@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liên hệ - MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Liên hệ với chúng tôi</h1>
+        <div class="title-line"></div>
+        <p>Đội ngũ MediCare luôn sẵn sàng giải đáp thắc mắc và hỗ trợ đặt lịch khám 24/7</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container booking-layout">
+        <!-- Cột trái: Form gửi liên hệ -->
+        <div class="card" style="padding:28px;">
+          <h2 style="font-size:1.35rem;margin-bottom:6px;">Gửi tin nhắn tư vấn</h2>
+          <p style="font-size:0.9rem;color:#6b7280;margin-bottom:20px;">
+            Để lại thông tin liên hệ và nội dung cần hỗ trợ, bộ phận tiếp nhận sẽ phản hồi sớm nhất.
+          </p>
+
+          <div
+            id="contact-success"
+            style="display:none;background:#e8f7ef;border:1px solid #bbf7d0;color:#166534;padding:12px 14px;border-radius:8px;font-size:0.9rem;margin-bottom:16px;"
+          ></div>
+
+          <form id="contact-form" class="form-grid">
+            <div class="form-group">
+              <label for="ct-name">Họ và tên <span style="color:#e53935;">*</span></label>
+              <input type="text" id="ct-name" class="form-control" placeholder="Nhập họ và tên" required />
+            </div>
+
+            <div class="form-group">
+              <label for="ct-phone">Số điện thoại <span style="color:#e53935;">*</span></label>
+              <input type="tel" id="ct-phone" class="form-control" placeholder="Nhập số điện thoại" required />
+            </div>
+
+            <div class="form-group form-full">
+              <label for="ct-email">Email <span style="color:#e53935;">*</span></label>
+              <input type="email" id="ct-email" class="form-control" placeholder="Nhập địa chỉ email" required />
+            </div>
+
+            <div class="form-group form-full">
+              <label for="ct-subject">Chủ đề <span style="color:#e53935;">*</span></label>
+              <select id="ct-subject" class="form-control" required>
+                <option value="Hỗ trợ đặt lịch khám">Hỗ trợ đặt lịch khám</option>
+                <option value="Tư vấn chọn chuyên khoa / bác sĩ">Tư vấn chọn chuyên khoa / bác sĩ</option>
+                <option value="Thay đổi hoặc hủy lịch hẹn">Thay đổi hoặc hủy lịch hẹn</option>
+                <option value="Khám sức khỏe định kỳ doanh nghiệp">Khám sức khỏe định kỳ doanh nghiệp</option>
+                <option value="Góp ý dịch vụ &amp; khác">Góp ý dịch vụ &amp; khác</option>
+              </select>
+            </div>
+
+            <div class="form-group form-full">
+              <label for="ct-message">Nội dung tin nhắn <span style="color:#e53935;">*</span></label>
+              <textarea
+                id="ct-message"
+                class="form-control"
+                style="min-height:125px;"
+                placeholder="Nhập câu hỏi hoặc yêu cầu hỗ trợ của bạn..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-full">
+              <button type="submit" class="btn btn-primary btn-block" style="padding:12px 20px;">
+                Gửi tin nhắn
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Cột phải: Thông tin liên hệ + Bản đồ -->
+        <div style="display:flex;flex-direction:column;gap:22px;">
+          <div class="card">
+            <h3 style="font-size:1.15rem;margin-bottom:10px;">Thông tin liên hệ</h3>
+
+            <a href="tel:0379086095" class="support-item">
+              <span class="support-dot">📞</span>
+              <div>
+                <div style="font-size:0.8rem;color:#6b7280;">Hotline</div>
+                <div>0379 086 095</div>
+              </div>
+            </a>
+
+            <a href="mailto:support@medicare.vn" class="support-item">
+              <span class="support-dot">✉️</span>
+              <div>
+                <div style="font-size:0.8rem;color:#6b7280;">Email hỗ trợ</div>
+                <div>support@medicare.vn</div>
+              </div>
+            </a>
+
+            <div class="support-item">
+              <span class="support-dot">📍</span>
+              <div>
+                <div style="font-size:0.8rem;color:#6b7280;">Địa chỉ</div>
+                <div style="font-size:0.9rem;">Lô đất CN7, KCN An Dương, Phường An Phong, TP. Hải Phòng</div>
+              </div>
+            </div>
+
+            <div class="support-item">
+              <span class="support-dot">🕒</span>
+              <div>
+                <div style="font-size:0.8rem;color:#6b7280;">Giờ làm việc</div>
+                <div style="font-size:0.9rem;">Thứ 2 – Thứ 7: 07:30 – 17:30 (Đặt lịch 24/7)</div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="contact-chat-btn"
+              class="btn btn-outline btn-block"
+              style="margin-top:12px;"
+            >
+              💬 Mở chat trực tuyến
+            </button>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <h4 style="font-size:0.98rem;margin-bottom:10px;padding:0 4px;">Bản đồ vị trí</h4>
+            <div style="border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;">
+              <iframe
+                title="Bản đồ Công ty TNHH LianYue Việt Nam"
+                src="https://maps.google.com/maps?q=C%C3%B4ng+ty+TNHH+LianYue+Vi%E1%BB%87t+Nam+An+Phong+H%E1%BA%A3i+Ph%C3%B2ng&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                width="100%"
+                height="240"
+                style="border:0;display:block;"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div style="margin-top:10px;text-align:right;">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=C%C3%B4ng+ty+TNHH+LianYue+Vi%E1%BB%87t+Nam+An+Phong+H%E1%BA%A3i+Ph%C3%B2ng"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="font-size:0.86rem;color:#1677ff;font-weight:600;"
+              >
+                Mở trên Google Maps →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Câu hỏi thường gặp</h2>
+          <div class="title-line"></div>
+          <p class="section-subtitle">Một số giải đáp nhanh trước khi bạn gửi yêu cầu hỗ trợ.</p>
+        </div>
+        <div class="faq-list" id="contact-faqs"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    initPublicLayout("contact");
+
+    const db = loadDB();
+    const user = getCurrentUser();
+
+    const nameEl = document.getElementById("ct-name");
+    const phoneEl = document.getElementById("ct-phone");
+    const emailEl = document.getElementById("ct-email");
+    const subjectEl = document.getElementById("ct-subject");
+    const messageEl = document.getElementById("ct-message");
+    const successBox = document.getElementById("contact-success");
+
+    if (user) {
+      nameEl.value = user.name || "";
+      phoneEl.value = user.phone || "";
+      emailEl.value = user.email || "";
+    }
+
+    document.getElementById("contact-chat-btn").addEventListener("click", () => {
+      const panel = document.getElementById("chat-panel");
+      if (panel) panel.classList.add("open");
+    });
+
+    document.getElementById("contact-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const email = emailEl.value.trim();
+      const subject = subjectEl.value;
+      const message = messageEl.value.trim();
+
+      if (!/^[0-9+\s()-]{8,15}$/.test(phone)) {
+        showToast("Vui lòng nhập số điện thoại hợp lệ.", "error");
+        phoneEl.focus();
+        return;
+      }
+
+      const latestDB = loadDB();
+      if (!Array.isArray(latestDB.messages)) latestDB.messages = [];
+      const newMsg = {
+        id: nextId(latestDB.messages),
+        name,
+        phone,
+        email,
+        subject,
+        message,
+        status: "new",
+        createdAt: getTodayISO()
+      };
+      latestDB.messages.unshift(newMsg);
+      saveDB(latestDB);
+
+      successBox.style.display = "block";
+      successBox.innerHTML = `✅ Cảm ơn <strong>${escapeHTML(name)}</strong>! Tin nhắn #${newMsg.id} về chủ đề <em>"${escapeHTML(subject)}"</em> đã được ghi nhận. Chúng tôi sẽ phản hồi sớm qua email hoặc số điện thoại bạn cung cấp.`;
+      showToast("Gửi tin nhắn liên hệ thành công!", "success");
+
+      messageEl.value = "";
+      if (!user) {
+        nameEl.value = "";
+        phoneEl.value = "";
+        emailEl.value = "";
+      }
+    });
+
+    // Hiển thị FAQ
+    const faqContainer = document.getElementById("contact-faqs");
+    faqContainer.innerHTML = db.faqs.map((f, idx) => `
+      <div class="faq-item ${idx === 0 ? "open" : ""}">
+        <button type="button" class="faq-btn">
+          <span>${escapeHTML(f.question)}</span>
+          <span>▾</span>
+        </button>
+        <div class="faq-answer">${escapeHTML(f.answer)}</div>
+      </div>
+    `).join("");
+
+    faqContainer.querySelectorAll(".faq-btn").forEach((btn) => {
+      btn.onclick = () => btn.parentElement.classList.toggle("open");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCare Admin - Quản trị hệ thống</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 350;
+    }
+    .sidebar-backdrop.open { display: block; }
+    .admin-sidebar.collapsed { display: none; }
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 0;
+    }
+    .sidebar-footer a,
+    .sidebar-footer button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 20px;
+      background: transparent;
+      border: none;
+      color: #cfd6dd;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+      transition: var(--transition);
+    }
+    .sidebar-footer a:hover,
+    .sidebar-footer button:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+    .menu-pill {
+      margin-left: auto;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+    .notif-wrap { position: relative; }
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: 320px;
+      max-width: calc(100vw - 24px);
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      display: none;
+      z-index: 500;
+      overflow: hidden;
+    }
+    .notif-dropdown.open { display: block; }
+    .notif-head {
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #f1f5f9;
+      background: #f8fafc;
+    }
+    .notif-item {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border: none;
+      background: #fff;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+      color: #374151;
+    }
+    .notif-item:hover { background: #f0f7ff; }
+    .admin-guard {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--hero-bg);
+      padding: 20px;
+    }
+    .badge-new { background: #e8f2ff; color: #1677ff; }
+    .badge-read { background: #f3f4f6; color: #4b5563; }
+    .truncate-cell {
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <!-- Màn hình chặn khi chưa đăng nhập Admin -->
+  <div id="admin-guard" class="admin-guard" style="display:none;">
+    <div class="card empty-state" style="max-width:460px;padding:38px 28px;">
+      <div style="font-size:2.6rem;margin-bottom:10px;">🛡️</div>
+      <h1 style="font-size:1.45rem;margin-bottom:8px;">Yêu cầu quyền Quản trị viên</h1>
+      <p style="margin-bottom:14px;">Bạn cần đăng nhập bằng tài khoản Admin để truy cập khu vực quản trị <strong>MediCare Admin</strong>.</p>
+      <p style="font-size:0.84rem;background:#f8fafc;border:1px solid #e5e7eb;padding:8px 12px;border-radius:8px;margin-bottom:20px;">
+        Tài khoản mẫu: <code>admin@medicare.vn</code> / <code>123456</code>
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="dangnhap.html" class="btn btn-primary">Đăng nhập Admin</a>
+        <a href="index.html" class="btn btn-outline">Về trang chủ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Giao diện Admin chính -->
+  <div id="admin-shell" class="admin-shell" style="display:none;">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <div class="admin-brand">
+        <span class="brand-mark" style="width:28px;height:28px;font-size:1rem;">+</span>
+        <span>MediCare Admin</span>
+      </div>
+
+      <ul class="admin-menu" id="admin-menu">
+        <li><button type="button" data-tab="dashboard" class="active"><span>◔</span><span>Dashboard</span></button></li>
+        <li><button type="button" data-tab="specialties"><span>🏥</span><span>Chuyên khoa</span></button></li>
+        <li><button type="button" data-tab="doctors"><span>🧑‍⚕️</span><span>Bác sĩ</span></button></li>
+        <li><button type="button" data-tab="appointments"><span>📅</span><span>Lịch hẹn</span><span class="menu-pill" id="pill-pending" style="display:none;">0</span></button></li>
+        <li><button type="button" data-tab="reviews"><span>💬</span><span>Đánh giá</span></button></li>
+        <li><button type="button" data-tab="faqs"><span>❓</span><span>FAQs</span></button></li>
+        <li><button type="button" data-tab="users"><span>👥</span><span>Người dùng</span></button></li>
+        <li><button type="button" data-tab="messages"><span>✉️</span><span>Tin nhắn</span><span class="menu-pill" id="pill-msg" style="display:none;">0</span></button></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="index.html"><span>🌐</span><span>Xem trang chủ</span></a>
+        <button type="button" id="admin-logout-btn"><span>🚪</span><span>Đăng xuất</span></button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-topbar-title">
+          <span id="topbar-title">Dashboard</span>
+        </div>
+        <div class="admin-topbar-actions">
+          <div class="notif-wrap">
+            <button type="button" class="icon-btn" id="notif-btn" title="Thông báo">
+              🔔
+              <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
+            </button>
+            <div class="notif-dropdown" id="notif-dropdown">
+              <div class="notif-head">Thông báo cần xử lý</div>
+              <div id="notif-list"></div>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="sidebar-toggle" title="Ẩn / hiện menu">☰</button>
+        </div>
+      </header>
+
+      <main class="admin-content" id="admin-content"></main>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa dùng chung -->
+  <div class="modal-backdrop" id="crud-modal">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 id="crud-modal-title">Thêm mới</h3>
+        <button type="button" class="modal-close" id="crud-close">×</button>
+      </div>
+      <form id="crud-form">
+        <div id="crud-form-fields" style="display:grid;gap:14px;"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="crud-cancel">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="crud-submit">Lưu lại</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Chi tiết dùng chung -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 id="dm-title">Chi tiết</h3>
+        <button type="button" class="modal-close" id="dm-close">×</button>
+      </div>
+      <div id="dm-body" style="font-size:0.93rem;color:#374151;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="dm-ok">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let currentAdmin = getCurrentUser();
+    if (!currentAdmin || currentAdmin.role !== "admin") {
+      document.getElementById("admin-guard").style.display = "flex";
+    } else {
+      document.getElementById("admin-shell").style.display = "flex";
+      initAdminApp();
+    }
+
+    function initAdminApp() {
+      const TAB_TITLES = {
+        dashboard: "Dashboard",
+        specialties: "Chuyên khoa",
+        doctors: "Bác sĩ",
+        appointments: "Lịch hẹn",
+        reviews: "Đánh giá",
+        faqs: "FAQs",
+        users: "Người dùng",
+        messages: "Tin nhắn liên hệ"
+      };
+
+      let currentTab = "dashboard";
+
+      const sidebar = document.getElementById("admin-sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      const content = document.getElementById("admin-content");
+      const topTitle = document.getElementById("topbar-title");
+      const notifBtn = document.getElementById("notif-btn");
+      const notifDrop = document.getElementById("notif-dropdown");
+
+      // Đăng xuất
+      document.getElementById("admin-logout-btn").addEventListener("click", logoutUser);
+
+      // Ẩn/hiện sidebar trên mobile và desktop
+      document.getElementById("sidebar-toggle").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (window.innerWidth <= 960) {
+          sidebar.classList.toggle("open");
+          backdrop.classList.toggle("open");
+        } else {
+          sidebar.classList.toggle("collapsed");
+        }
+      });
+      backdrop.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+      });
+
+      // Dropdown thông báo
+      notifBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        renderNotifications();
+        notifDrop.classList.toggle("open");
+      });
+      notifDrop.addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", () => notifDrop.classList.remove("open"));
+
+      // Modal CRUD
+      const crudModal = document.getElementById("crud-modal");
+      const crudForm = document.getElementById("crud-form");
+      const closeCrud = () => crudModal.classList.remove("open");
+      document.getElementById("crud-close").onclick = closeCrud;
+      document.getElementById("crud-cancel").onclick = closeCrud;
+      crudModal.addEventListener("click", (e) => {
+        if (e.target === crudModal) closeCrud();
+      });
+
+      function openCrudModal(title, fieldsHtml, onSubmit, submitText = "Lưu lại") {
+        document.getElementById("crud-modal-title").textContent = title;
+        document.getElementById("crud-form-fields").innerHTML = fieldsHtml;
+        document.getElementById("crud-submit").textContent = submitText;
+        crudForm.onsubmit = (e) => {
+          e.preventDefault();
+          const ok = onSubmit(crudForm);
+          if (ok !== false) closeCrud();
+        };
+        crudModal.classList.add("open");
+      }
+
+      // Modal Chi tiết
+      const detailModal = document.getElementById("detail-modal");
+      const closeDetail = () => detailModal.classList.remove("open");
+      document.getElementById("dm-close").onclick = closeDetail;
+      document.getElementById("dm-ok").onclick = closeDetail;
+      detailModal.addEventListener("click", (e) => {
+        if (e.target === detailModal) closeDetail();
+      });
+
+      function openDetailModal(title, bodyHtml) {
+        document.getElementById("dm-title").textContent = title;
+        document.getElementById("dm-body").innerHTML = bodyHtml;
+        detailModal.classList.add("open");
+      }
+
+      function updateBadges() {
+        const db = loadDB();
+        const pendingCount = db.appointments.filter((a) => a.status === "pending").length;
+        const msgCount = (db.messages || []).filter((m) => m.status === "new").length;
+        const total = pendingCount + msgCount;
+
+        const pPill = document.getElementById("pill-pending");
+        pPill.textContent = pendingCount;
+        pPill.style.display = pendingCount > 0 ? "inline-flex" : "none";
+
+        const mPill = document.getElementById("pill-msg");
+        mPill.textContent = msgCount;
+        mPill.style.display = msgCount > 0 ? "inline-flex" : "none";
+
+        const nBadge = document.getElementById("notif-badge");
+        nBadge.textContent = total;
+        nBadge.style.display = total > 0 ? "flex" : "none";
+      }
+
+      function renderNotifications() {
+        const db = loadDB();
+        const pendingAppts = db.appointments.filter((a) => a.status === "pending").slice(0, 5);
+        const newMsgs = (db.messages || []).filter((m) => m.status === "new").slice(0, 3);
+        const listEl = document.getElementById("notif-list");
+
+        if (!pendingAppts.length && !newMsgs.length) {
+          listEl.innerHTML = `<div style="padding:16px;text-align:center;color:#6b7280;font-size:0.86rem;">Không có mục mới cần xử lý.</div>`;
+          return;
+        }
+
+        let html = "";
+        pendingAppts.forEach((a) => {
+          html += `
+            <button type="button" class="notif-item" data-goto="appointments">
+              <strong>📅 Lịch hẹn #${a.id}</strong> — ${escapeHTML(a.patientName)}<br />
+              <span style="color:#6b7280;font-size:0.8rem;">${formatDateVN(a.date)} lúc ${escapeHTML(a.time)} (Chờ xác nhận)</span>
+            </button>
+          `;
+        });
+        newMsgs.forEach((m) => {
+          html += `
+            <button type="button" class="notif-item" data-goto="messages">
+              <strong>✉️ Tin nhắn mới</strong> — ${escapeHTML(m.name)}<br />
+              <span style="color:#6b7280;font-size:0.8rem;">${escapeHTML(m.subject)}</span>
+            </button>
+          `;
+        });
+        listEl.innerHTML = html;
+
+        listEl.querySelectorAll(".notif-item").forEach((btn) => {
+          btn.onclick = () => {
+            notifDrop.classList.remove("open");
+            switchTab(btn.dataset.goto);
+          };
+        });
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        topTitle.textContent = TAB_TITLES[tab] || "Dashboard";
+        document.querySelectorAll("#admin-menu button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tab);
+        });
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        updateBadges();
+
+        if (tab === "dashboard") renderDashboard();
+        else if (tab === "specialties") renderSpecialtiesTab();
+        else if (tab === "doctors") renderDoctorsTab();
+        else if (tab === "appointments") renderAppointmentsTab();
+        else if (tab === "reviews") renderReviewsTab();
+        else if (tab === "faqs") renderFaqsTab();
+        else if (tab === "users") renderUsersTab();
+        else if (tab === "messages") renderMessagesTab();
+      }
+
+      document.querySelectorAll("#admin-menu button").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function showApptDetail(id) {
+        const db = loadDB();
+        const a = db.appointments.find((x) => Number(x.id) === Number(id));
+        if (!a) return;
+        const sp = getSpecialtyById(db, a.specialtyId);
+        const doc = getDoctorById(db, a.doctorId);
+        openDetailModal(
+          `Chi tiết lịch hẹn #${a.id}`,
+          `
+          <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;display:grid;gap:7px;">
+            <div><strong>Trạng thái:</strong> ${statusBadge(a.status)}</div>
+            <div><strong>Bệnh nhân:</strong> ${escapeHTML(a.patientName)}</div>
+            <div><strong>Số điện thoại:</strong> ${escapeHTML(a.phone)}</div>
+            <div><strong>Email:</strong> ${escapeHTML(a.email)}</div>
+            <div><strong>Ngày sinh:</strong> ${formatDateVN(a.dob) || "Chưa có"}</div>
+            <div><strong>Chuyên khoa:</strong> ${escapeHTML(sp ? sp.name : "(Đã xóa)")}</div>
+            <div><strong>Bác sĩ:</strong> ${escapeHTML(doc ? doc.name : "(Đã xóa)")} ${doc ? `— ${escapeHTML(doc.room)}` : ""}</div>
+            <div><strong>Thời gian khám:</strong> ${escapeHTML(a.time)} — ${formatDateVN(a.date)}</div>
+            <div><strong>Lý do khám:</strong> ${escapeHTML(a.reason || "Không có ghi chú")}</div>
+            <div><strong>Ngày tạo:</strong> ${formatDateVN(a.createdAt)}</div>
+          </div>
+          `
+        );
+      }
+
+      /* ============ 1. DASHBOARD ============ */
+      function renderDashboard() {
+        const db = loadDB();
+        const totalAppts = db.appointments.length;
+        const pending = db.appointments.filter((a) => a.status === "pending").length;
+        const confirmed = db.appointments.filter((a) => a.status === "confirmed").length;
+        const cancelled = db.appointments.filter((a) => a.status === "cancelled").length;
+        const pct = (n) => (totalAppts ? Math.round((n / totalAppts) * 100) : 0);
+
+        const recent = db.appointments.slice(0, 8);
+
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Dashboard</h1>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo">↺ Khôi phục dữ liệu mẫu</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon">🧑‍⚕️</div>
+              <div>
+                <div class="kpi-val">${db.doctors.length}</div>
+                <div class="kpi-label">Bác sĩ</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">📅</div>
+              <div>
+                <div class="kpi-val">${db.appointments.length}</div>
+                <div class="kpi-label">Lịch hẹn</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">👥</div>
+              <div>
+                <div class="kpi-val">${db.users.length}</div>
+                <div class="kpi-label">Người dùng</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">🏥</div>
+              <div>
+                <div class="kpi-val">${db.specialties.length}</div>
+                <div class="kpi-label">Chuyên khoa</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:24px;">
+            <h2 style="font-size:1.1rem;margin-bottom:4px;">Thống kê trạng thái lịch hẹn</h2>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <span>Chờ xác nhận</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(pending)}%;background:#f59e0b;"></div></div>
+                <strong style="text-align:right;">${pending}</strong>
+              </div>
+              <div class="bar-row">
+                <span>Đã xác nhận</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(confirmed)}%;background:#22a559;"></div></div>
+                <strong style="text-align:right;">${confirmed}</strong>
+              </div>
+              <div class="bar-row">
+                <span>Đã hủy</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(cancelled)}%;background:#e53935;"></div></div>
+                <strong style="text-align:right;">${cancelled}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h2 style="font-size:1.25rem;font-weight:800;">Lịch hẹn gần đây</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="goto-all-appts">Xem tất cả →</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Bệnh nhân</th>
+                  <th>Bác sĩ</th>
+                  <th>Ngày</th>
+                  <th>Giờ</th>
+                  <th>Trạng thái</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${recent.length
+                  ? recent.map((a) => {
+                    const doc = getDoctorById(db, a.doctorId);
+                    return `
+                      <tr>
+                        <td><strong>${a.id}</strong></td>
+                        <td>${escapeHTML(a.patientName)}</td>
+                        <td>${escapeHTML(doc ? doc.name : "(Đã xóa)")}</td>
+                        <td>${formatDateVN(a.date)}</td>
+                        <td>${escapeHTML(a.time)}</td>
+                        <td>${statusBadge(a.status)}</td>
+                        <td>
+                          <div class="action-group">
+                            ${a.status === "pending"
+                              ? `<button type="button" class="btn btn-green btn-sm btn-dash-act" data-act="confirmed" data-id="${a.id}">Xác nhận</button>
+                                 <button type="button" class="btn btn-danger btn-sm btn-dash-act" data-act="cancelled" data-id="${a.id}">Hủy</button>`
+                              : ""
+                            }
+                            <button type="button" class="btn btn-outline btn-sm btn-dash-view" data-id="${a.id}">Chi tiết</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")
+                  : `<tr><td colspan="7" class="empty-state">Chưa có lịch hẹn nào.</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        document.getElementById("goto-all-appts").onclick = () => switchTab("appointments");
+        document.getElementById("btn-reset-demo").onclick = () => {
+          openConfirmModal(
+            "Khôi phục dữ liệu mẫu",
+            "Toàn bộ thay đổi hiện tại sẽ được đưa về dữ liệu mặc định ban đầu. Bạn có muốn tiếp tục?",
+            () => {
+              const fresh = getDefaultDB();
+              saveDB(fresh);
+              const freshAdmin = fresh.users.find((u) => u.role === "admin");
+              if (freshAdmin) {
+                currentAdmin = freshAdmin;
+                setCurrentUser(freshAdmin, true);
+              }
+              showToast("Đã khôi phục dữ liệu mẫu.", "success");
+              switchTab("dashboard");
+            }
+          );
+        };
+
+        content.querySelectorAll(".btn-dash-act").forEach((b) => {
+          b.onclick = () => {
+            const id = Number(b.dataset.id);
+            const nextStatus = b.dataset.act;
+            const latest = loadDB();
+            const target = latest.appointments.find((x) => Number(x.id) === id);
+            if (!target) return;
+            target.status = nextStatus;
+            saveDB(latest);
+            showToast(nextStatus === "confirmed" ? `Đã xác nhận lịch hẹn #${id}.` : `Đã hủy lịch hẹn #${id}.`, "success");
+            updateBadges();
+            renderDashboard();
+          };
+        });
+        content.querySelectorAll(".btn-dash-view").forEach((b) => {
+          b.onclick = () => showApptDetail(b.dataset.id);
+        });
+      }
+
+      /* ============ 2. CHUYÊN KHOA ============ */
+      function renderSpecialtiesTab() {
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Quản lý Chuyên khoa</h1>
+            <button type="button" class="btn btn-primary" id="btn-add-spec">+ Thêm chuyên khoa</button>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="admin-spec-q" class="form-control" placeholder="Tìm theo tên chuyên khoa hoặc mô tả..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Icon</th>
+                  <th>Tên chuyên khoa</th>
+                  <th>Mô tả</th>
+                  <th>Số bác sĩ</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="admin-spec-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const q = document.getElementById("admin-spec-q").value.trim().toLowerCase();
+          const list = db.specialties.filter((s) =>
+            !q || s.name.toLowerCase().includes(q) || (s.desc || "").toLowerCase().includes(q)
+          );
+          const tbody = document.getElementById("admin-spec-body");
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không tìm thấy chuyên khoa nào.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.map((s) => {
+            const count = db.doctors.filter((d) => Number(d.specialtyId) === Number(s.id)).length;
+            return `
+              <tr>
+                <td><strong>${s.id}</strong></td>
+                <td style="font-size:1.3rem;">${escapeHTML(s.icon || "🏥")}</td>
+                <td><strong>${escapeHTML(s.name)}</strong></td>
+                <td class="truncate-cell">${escapeHTML(s.desc || "")}</td>
+                <td>${count}</td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn btn-outline btn-sm btn-edit-spec" data-id="${s.id}">Sửa</button>
+                    <button type="button" class="btn btn-danger btn-sm btn-del-spec" data-id="${s.id}">Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          tbody.querySelectorAll(".btn-edit-spec").forEach((b) => {
+            b.onclick = () => openSpecModal(Number(b.dataset.id));
+          });
+          tbody.querySelectorAll(".btn-del-spec").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const latest = loadDB();
+              const docCount = latest.doctors.filter((d) => Number(d.specialtyId) === id).length;
+              if (docCount > 0) {
+                showToast(`Không thể xóa vì đang có ${docCount} bác sĩ thuộc chuyên khoa này.`, "error");
+                return;
+              }
+              openConfirmModal("Xóa chuyên khoa", "Bạn chắc chắn muốn xóa chuyên khoa này?", () => {
+                const dbNow = loadDB();
+                dbNow.specialties = dbNow.specialties.filter((s) => Number(s.id) !== id);
+                saveDB(dbNow);
+                showToast("Đã xóa chuyên khoa.", "info");
+                updateBadges();
+                drawRows();
+              });
+            };
+          });
+        }
+
+        function openSpecModal(id = null) {
+          const db = loadDB();
+          const item = id ? getSpecialtyById(db, id) : { icon: "🏥", name: "", desc: "" };
+          openCrudModal(
+            id ? "Cập nhật chuyên khoa" : "Thêm chuyên khoa mới",
+            `
+              <div class="form-grid" style="gap:12px;">
+                <div class="form-group">
+                  <label for="sp-icon">Biểu tượng (Emoji)</label>
+                  <input id="sp-icon" class="form-control" value="${escapeHTML(item.icon || "🏥")}" maxlength="8" required />
+                </div>
+                <div class="form-group">
+                  <label for="sp-name">Tên chuyên khoa <span style="color:#e53935;">*</span></label>
+                  <input id="sp-name" class="form-control" value="${escapeHTML(item.name || "")}" placeholder="Ví dụ: Tim mạch" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="sp-desc">Mô tả</label>
+                <textarea id="sp-desc" class="form-control" placeholder="Mô tả dịch vụ của chuyên khoa...">${escapeHTML(item.desc || "")}</textarea>
+              </div>
+            `,
+            () => {
+              const latest = loadDB();
+              const icon = document.getElementById("sp-icon").value.trim() || "🏥";
+              const name = document.getElementById("sp-name").value.trim();
+              const desc = document.getElementById("sp-desc").value.trim();
+              if (!name) return false;
+              if (id) {
+                const target = getSpecialtyById(latest, id);
+                if (target) Object.assign(target, { icon, name, desc });
+                showToast("Đã cập nhật chuyên khoa.", "success");
+              } else {
+                latest.specialties.push({ id: nextId(latest.specialties), icon, name, desc });
+                showToast("Đã thêm chuyên khoa mới.", "success");
+              }
+              saveDB(latest);
+              updateBadges();
+              drawRows();
+            }
+          );
+        }
+
+        document.getElementById("btn-add-spec").onclick = () => openSpecModal(null);
+        document.getElementById("admin-spec-q").addEventListener("input", drawRows);
+        drawRows();
+      }
+
+      /* ============ 3. BÁC SĨ ============ */
+      function renderDoctorsTab() {
+        const db0 = loadDB();
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Quản lý Bác sĩ</h1>
+            <button type="button" class="btn btn-primary" id="btn-add-doc">+ Thêm bác sĩ</button>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="admin-doc-q" class="form-control" placeholder="Tìm theo tên bác sĩ, học vị hoặc phòng khám..." />
+            <select id="admin-doc-sp" class="form-control" style="max-width:240px;">
+              <option value="">Tất cả chuyên khoa</option>
+              ${db0.specialties.map((s) => `<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Bác sĩ</th>
+                  <th>Chuyên khoa</th>
+                  <th>Học vị / KN</th>
+                  <th>Phòng khám</th>
+                  <th>Lịch làm việc</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="admin-doc-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const q = document.getElementById("admin-doc-q").value.trim().toLowerCase();
+          const spFilter = document.getElementById("admin-doc-sp").value;
+          const list = db.doctors.filter((d) => {
+            if (spFilter && Number(d.specialtyId) !== Number(spFilter)) return false;
+            if (!q) return true;
+            return (
+              d.name.toLowerCase().includes(q) ||
+              (d.degree || "").toLowerCase().includes(q) ||
+              (d.room || "").toLowerCase().includes(q)
+            );
+          });
+
+          const tbody = document.getElementById("admin-doc-body");
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Không tìm thấy bác sĩ phù hợp.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.map((d) => {
+            const sp = getSpecialtyById(db, d.specialtyId);
+            return `
+              <tr>
+                <td><strong>${d.id}</strong></td>
+                <td><strong>${escapeHTML(d.name)}</strong></td>
+                <td><span class="badge badge-admin">${escapeHTML(sp ? sp.name : "(Chưa rõ)")}</span></td>
+                <td>${escapeHTML(d.degree)}<br /><small style="color:#6b7280;">${Number(d.experience)} năm KN</small></td>
+                <td>${escapeHTML(d.room)}</td>
+                <td><small>${escapeHTML(d.schedule)}</small></td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn btn-outline btn-sm btn-edit-doc" data-id="${d.id}">Sửa</button>
+                    <button type="button" class="btn btn-danger btn-sm btn-del-doc" data-id="${d.id}">Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          tbody.querySelectorAll(".btn-edit-doc").forEach((b) => {
+            b.onclick = () => openDocModal(Number(b.dataset.id));
+          });
+          tbody.querySelectorAll(".btn-del-doc").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const latest = loadDB();
+              const apptCount = latest.appointments.filter((a) => Number(a.doctorId) === id).length;
+              const msg = apptCount > 0
+                ? `Bác sĩ này hiện liên kết với ${apptCount} lịch hẹn. Bạn vẫn muốn xóa?`
+                : "Bạn chắc chắn muốn xóa bác sĩ này?";
+              openConfirmModal("Xóa bác sĩ", msg, () => {
+                const dbNow = loadDB();
+                dbNow.doctors = dbNow.doctors.filter((d) => Number(d.id) !== id);
+                saveDB(dbNow);
+                showToast("Đã xóa bác sĩ.", "info");
+                updateBadges();
+                drawRows();
+              });
+            };
+          });
+        }
+
+        function openDocModal(id = null) {
+          const db = loadDB();
+          const item = id
+            ? getDoctorById(db, id)
+            : { name: "", specialtyId: db.specialties[0]?.id || "", degree: "", experience: 5, room: "", schedule: "T2 - T6 (08:00 - 17:00)", bio: "" };
+          openCrudModal(
+            id ? "Cập nhật thông tin bác sĩ" : "Thêm bác sĩ mới",
+            `
+              <div class="form-group">
+                <label for="dc-name">Họ và tên bác sĩ <span style="color:#e53935;">*</span></label>
+                <input id="dc-name" class="form-control" value="${escapeHTML(item.name || "")}" placeholder="Ví dụ: ThS. BS Nguyễn Văn A" required />
+              </div>
+              <div class="form-grid" style="gap:12px;">
+                <div class="form-group">
+                  <label for="dc-sp">Chuyên khoa <span style="color:#e53935;">*</span></label>
+                  <select id="dc-sp" class="form-control" required>
+                    ${db.specialties.map((s) => `<option value="${s.id}" ${Number(s.id) === Number(item.specialtyId) ? "selected" : ""}>${escapeHTML(s.name)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="dc-exp">Số năm kinh nghiệm <span style="color:#e53935;">*</span></label>
+                  <input type="number" id="dc-exp" class="form-control" min="0" max="60" value="${Number(item.experience) || 0}" required />
+                </div>
+              </div>
+              <div class="form-grid" style="gap:12px;">
+                <div class="form-group">
+                  <label for="dc-degree">Học vị / Chức danh <span style="color:#e53935;">*</span></label>
+                  <input id="dc-degree" class="form-control" value="${escapeHTML(item.degree || "")}" placeholder="Bác sĩ CKI, Tiến sĩ..." required />
+                </div>
+                <div class="form-group">
+                  <label for="dc-room">Phòng khám <span style="color:#e53935;">*</span></label>
+                  <input id="dc-room" class="form-control" value="${escapeHTML(item.room || "")}" placeholder="P.201 - Tầng 2" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="dc-schedule">Lịch làm việc</label>
+                <input id="dc-schedule" class="form-control" value="${escapeHTML(item.schedule || "")}" placeholder="T2 - T6 (08:00 - 17:00)" />
+              </div>
+              <div class="form-group">
+                <label for="dc-bio">Giới thiệu chuyên môn</label>
+                <textarea id="dc-bio" class="form-control">${escapeHTML(item.bio || "")}</textarea>
+              </div>
+            `,
+            () => {
+              const latest = loadDB();
+              const data = {
+                name: document.getElementById("dc-name").value.trim(),
+                specialtyId: Number(document.getElementById("dc-sp").value),
+                experience: Number(document.getElementById("dc-exp").value) || 0,
+                degree: document.getElementById("dc-degree").value.trim(),
+                room: document.getElementById("dc-room").value.trim(),
+                schedule: document.getElementById("dc-schedule").value.trim(),
+                bio: document.getElementById("dc-bio").value.trim()
+              };
+              if (!data.name) return false;
+              if (id) {
+                const target = getDoctorById(latest, id);
+                if (target) Object.assign(target, data);
+                showToast("Đã cập nhật thông tin bác sĩ.", "success");
+              } else {
+                latest.doctors.push({ id: nextId(latest.doctors), ...data });
+                showToast("Đã thêm bác sĩ mới.", "success");
+              }
+              saveDB(latest);
+              updateBadges();
+              drawRows();
+            }
+          );
+        }
+
+        document.getElementById("btn-add-doc").onclick = () => openDocModal(null);
+        document.getElementById("admin-doc-q").addEventListener("input", drawRows);
+        document.getElementById("admin-doc-sp").addEventListener("change", drawRows);
+        drawRows();
+      }
+
+      /* ============ 4. LỊCH HẸN ============ */
+      function renderAppointmentsTab() {
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Quản lý Lịch hẹn</h1>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="aa-q" class="form-control" placeholder="Tìm theo ID, tên bệnh nhân, SĐT, email..." />
+            <select id="aa-status" class="form-control" style="max-width:200px;">
+              <option value="">Tất cả trạng thái</option>
+              <option value="pending">Chờ xác nhận</option>
+              <option value="confirmed">Đã xác nhận</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
+            <input type="date" id="aa-date" class="form-control" style="max-width:190px;" />
+            <button type="button" class="btn btn-outline" id="aa-reset">Đặt lại</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Bệnh nhân</th>
+                  <th>Liên hệ</th>
+                  <th>Bác sĩ / Khoa</th>
+                  <th>Ngày &amp; Giờ</th>
+                  <th>Trạng thái</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="aa-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const q = document.getElementById("aa-q").value.trim().toLowerCase();
+          const st = document.getElementById("aa-status").value;
+          const dateVal = document.getElementById("aa-date").value;
+
+          const list = db.appointments.filter((a) => {
+            if (st && a.status !== st) return false;
+            if (dateVal && a.date !== dateVal) return false;
+            if (!q) return true;
+            return (
+              String(a.id).includes(q) ||
+              (a.patientName || "").toLowerCase().includes(q) ||
+              (a.phone || "").toLowerCase().includes(q) ||
+              (a.email || "").toLowerCase().includes(q)
+            );
+          });
+
+          const tbody = document.getElementById("aa-body");
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Không có lịch hẹn nào khớp bộ lọc.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = list.map((a) => {
+            const sp = getSpecialtyById(db, a.specialtyId);
+            const doc = getDoctorById(db, a.doctorId);
+            return `
+              <tr>
+                <td><strong>#${a.id}</strong></td>
+                <td><strong>${escapeHTML(a.patientName)}</strong></td>
+                <td><small>${escapeHTML(a.phone)}<br />${escapeHTML(a.email)}</small></td>
+                <td>${escapeHTML(doc ? doc.name : "(Đã xóa)")}<br /><small style="color:#6b7280;">${escapeHTML(sp ? sp.name : "")}</small></td>
+                <td>${formatDateVN(a.date)}<br /><strong>${escapeHTML(a.time)}</strong></td>
+                <td>${statusBadge(a.status)}</td>
+                <td>
+                  <div class="action-group">
+                    ${a.status !== "confirmed"
+                      ? `<button type="button" class="btn btn-green btn-sm btn-aa-st" data-st="confirmed" data-id="${a.id}">Xác nhận</button>`
+                      : ""
+                    }
+                    ${a.status !== "cancelled"
+                      ? `<button type="button" class="btn btn-warning btn-sm btn-aa-st" data-st="cancelled" data-id="${a.id}">Hủy</button>`
+                      : ""
+                    }
+                    <button type="button" class="btn btn-outline btn-sm btn-aa-view" data-id="${a.id}">Xem</button>
+                    <button type="button" class="btn btn-danger btn-sm btn-aa-del" data-id="${a.id}">Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          tbody.querySelectorAll(".btn-aa-st").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const nextSt = b.dataset.st;
+              const latest = loadDB();
+              const target = latest.appointments.find((x) => Number(x.id) === id);
+              if (!target) return;
+              target.status = nextSt;
+              saveDB(latest);
+              showToast(nextSt === "confirmed" ? `Đã xác nhận lịch #${id}.` : `Đã hủy lịch #${id}.`, "success");
+              updateBadges();
+              drawRows();
+            };
+          });
+          tbody.querySelectorAll(".btn-aa-view").forEach((b) => {
+            b.onclick = () => showApptDetail(b.dataset.id);
+          });
+          tbody.querySelectorAll(".btn-aa-del").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              openConfirmModal("Xóa lịch hẹn", `Xóa vĩnh viễn lịch hẹn #${id}?`, () => {
+                const latest = loadDB();
+                latest.appointments = latest.appointments.filter((x) => Number(x.id) !== id);
+                saveDB(latest);
+                showToast(`Đã xóa lịch hẹn #${id}.`, "info");
+                updateBadges();
+                drawRows();
+              });
+            };
+          });
+        }
+
+        document.getElementById("aa-q").addEventListener("input", drawRows);
+        document.getElementById("aa-status").addEventListener("change", drawRows);
+        document.getElementById("aa-date").addEventListener("change", drawRows);
+        document.getElementById("aa-reset").onclick = () => {
+          document.getElementById("aa-q").value = "";
+          document.getElementById("aa-status").value = "";
+          document.getElementById("aa-date").value = "";
+          drawRows();
+        };
+        drawRows();
+      }
+
+      /* ============ 5. ĐÁNH GIÁ ============ */
+      function renderReviewsTab() {
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Quản lý Đánh giá</h1>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="ar-q" class="form-control" placeholder="Tìm theo tên người gửi hoặc nội dung..." />
+            <select id="ar-rate" class="form-control" style="max-width:190px;">
+              <option value="">Tất cả số sao</option>
+              <option value="5">5 sao</option>
+              <option value="4">4 sao</option>
+              <option value="3">3 sao</option>
+              <option value="2">2 sao</option>
+              <option value="1">1 sao</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Người đánh giá</th>
+                  <th>Bác sĩ</th>
+                  <th>Số sao</th>
+                  <th>Nội dung</th>
+                  <th>Ngày</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="ar-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const q = document.getElementById("ar-q").value.trim().toLowerCase();
+          const rate = document.getElementById("ar-rate").value;
+          const list = db.reviews.filter((r) => {
+            if (rate && Number(r.rating) !== Number(rate)) return false;
+            if (!q) return true;
+            return (
+              (r.userName || "").toLowerCase().includes(q) ||
+              (r.comment || "").toLowerCase().includes(q)
+            );
+          });
+          const tbody = document.getElementById("ar-body");
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Chưa có đánh giá nào phù hợp.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.map((r) => {
+            const doc = getDoctorById(db, r.doctorId);
+            return `
+              <tr>
+                <td><strong>${r.id}</strong></td>
+                <td>${escapeHTML(r.userName)}</td>
+                <td>${escapeHTML(doc ? doc.name : "MediCare")}</td>
+                <td><span class="stars" style="margin:0;">${renderStars(r.rating)}</span></td>
+                <td class="truncate-cell" title="${escapeHTML(r.comment)}">${escapeHTML(r.comment)}</td>
+                <td>${formatDateVN(r.date)}</td>
+                <td>
+                  <button type="button" class="btn btn-danger btn-sm btn-del-rv" data-id="${r.id}">Xóa</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          tbody.querySelectorAll(".btn-del-rv").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              openConfirmModal("Xóa đánh giá", "Bạn chắc chắn muốn xóa đánh giá này?", () => {
+                const latest = loadDB();
+                latest.reviews = latest.reviews.filter((r) => Number(r.id) !== id);
+                saveDB(latest);
+                showToast("Đã xóa đánh giá.", "info");
+                drawRows();
+              });
+            };
+          });
+        }
+
+        document.getElementById("ar-q").addEventListener("input", drawRows);
+        document.getElementById("ar-rate").addEventListener("change", drawRows);
+        drawRows();
+      }
+
+      /* ============ 6. FAQs ============ */
+      function renderFaqsTab() {
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Quản lý Câu hỏi thường gặp (FAQs)</h1>
+            <button type="button" class="btn btn-primary" id="btn-add-faq">+ Thêm FAQ</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Câu hỏi</th>
+                  <th>Câu trả lời</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="af-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const tbody = document.getElementById("af-body");
+          if (!db.faqs.length) {
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Chưa có câu hỏi nào.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = db.faqs.map((f) => `
+            <tr>
+              <td><strong>${f.id}</strong></td>
+              <td><strong>${escapeHTML(f.question)}</strong></td>
+              <td class="truncate-cell" style="max-width:360px;" title="${escapeHTML(f.answer)}">${escapeHTML(f.answer)}</td>
+              <td>
+                <div class="action-group">
+                  <button type="button" class="btn btn-outline btn-sm btn-edit-faq" data-id="${f.id}">Sửa</button>
+                  <button type="button" class="btn btn-danger btn-sm btn-del-faq" data-id="${f.id}">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          `).join("");
+
+          tbody.querySelectorAll(".btn-edit-faq").forEach((b) => {
+            b.onclick = () => openFaqModal(Number(b.dataset.id));
+          });
+          tbody.querySelectorAll(".btn-del-faq").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              openConfirmModal("Xóa FAQ", "Bạn chắc chắn muốn xóa câu hỏi này?", () => {
+                const latest = loadDB();
+                latest.faqs = latest.faqs.filter((f) => Number(f.id) !== id);
+                saveDB(latest);
+                showToast("Đã xóa FAQ.", "info");
+                drawRows();
+              });
+            };
+          });
+        }
+
+        function openFaqModal(id = null) {
+          const db = loadDB();
+          const item = id ? db.faqs.find((f) => Number(f.id) === id) : { question: "", answer: "" };
+          openCrudModal(
+            id ? "Cập nhật FAQ" : "Thêm FAQ mới",
+            `
+              <div class="form-group">
+                <label for="fq-q">Câu hỏi <span style="color:#e53935;">*</span></label>
+                <input id="fq-q" class="form-control" value="${escapeHTML(item.question || "")}" required />
+              </div>
+              <div class="form-group">
+                <label for="fq-a">Câu trả lời <span style="color:#e53935;">*</span></label>
+                <textarea id="fq-a" class="form-control" style="min-height:120px;" required>${escapeHTML(item.answer || "")}</textarea>
+              </div>
+            `,
+            () => {
+              const latest = loadDB();
+              const question = document.getElementById("fq-q").value.trim();
+              const answer = document.getElementById("fq-a").value.trim();
+              if (!question || !answer) return false;
+              if (id) {
+                const target = latest.faqs.find((f) => Number(f.id) === id);
+                if (target) Object.assign(target, { question, answer });
+                showToast("Đã cập nhật FAQ.", "success");
+              } else {
+                latest.faqs.push({ id: nextId(latest.faqs), question, answer });
+                showToast("Đã thêm FAQ mới.", "success");
+              }
+              saveDB(latest);
+              drawRows();
+            }
+          );
+        }
+
+        document.getElementById("btn-add-faq").onclick = () => openFaqModal(null);
+        drawRows();
+      }
+
+     /* ============ 7. NGƯỜI DÙNG ============ */
+      function renderUsersTab() {
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Quản lý Người dùng</h1>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="au-q" class="form-control" placeholder="Tìm theo tên, email hoặc SĐT..." />
+            <select id="au-role" class="form-control" style="max-width:180px;">
+              <option value="">Tất cả vai trò</option>
+              <option value="user">Bệnh nhân</option>
+              <option value="admin">Admin</option>
+            </select>
+            <select id="au-status" class="form-control" style="max-width:180px;">
+              <option value="">Tất cả trạng thái</option>
+              <option value="active">Hoạt động</option>
+              <option value="locked">Đã khóa</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Họ tên</th>
+                  <th>Email</th>
+                  <th>SĐT</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="au-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const q = document.getElementById("au-q").value.trim().toLowerCase();
+          const role = document.getElementById("au-role").value;
+          const st = document.getElementById("au-status").value;
+
+          const list = db.users.filter((u) => {
+            if (role && u.role !== role) return false;
+            if (st && u.status !== st) return false;
+            if (!q) return true;
+            return (
+              (u.name || "").toLowerCase().includes(q) ||
+              (u.email || "").toLowerCase().includes(q) ||
+              (u.phone || "").toLowerCase().includes(q)
+            );
+          });
+
+          const tbody = document.getElementById("au-body");
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Không tìm thấy người dùng phù hợp.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.map((u) => {
+            const isSelf = Number(u.id) === Number(currentAdmin.id);
+            const isAdmin = u.role === "admin";
+            return `
+              <tr>
+                <td><strong>${u.id}</strong></td>
+                <td><strong>${escapeHTML(u.name)}</strong> ${isSelf ? `<small style="color:#1677ff;">(Bạn)</small>` : ""}</td>
+                <td>${escapeHTML(u.email)}</td>
+                <td>${escapeHTML(u.phone || "—")}</td>
+                <td>${isAdmin ? `<span class="badge badge-admin">Admin</span>` : `<span class="badge" style="background:#f3f4f6;color:#374151;">Bệnh nhân</span>`}</td>
+                <td>${statusBadge(u.status || "active")}</td>
+                <td>
+                  <div class="action-group">
+                    ${isSelf
+                      ? `<span style="font-size:0.82rem;color:#9ca3af;">Đang đăng nhập</span>`
+                      : `<button type="button" class="btn ${isAdmin ? "btn-outline" : "btn-primary"} btn-sm btn-role-u" data-id="${u.id}">
+                           ${isAdmin ? " User" : "Admin"}
+                         </button>
+                         <button type="button" class="btn ${u.status === "locked" ? "btn-green" : "btn-warning"} btn-sm btn-toggle-u" data-id="${u.id}">
+                           ${u.status === "locked" ? "Mở khóa" : "Khóa"}
+                         </button>
+                         <button type="button" class="btn btn-danger btn-sm btn-del-u" data-id="${u.id}">Xóa</button>`
+                    }
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          // Chuyển đổi vai trò user <-> admin
+          tbody.querySelectorAll(".btn-role-u").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const latest = loadDB();
+              const target = latest.users.find((u) => Number(u.id) === id);
+              if (!target || Number(target.id) === Number(currentAdmin.id)) return;
+
+              const nextRole = target.role === "admin" ? "user" : "admin";
+              if (target.role === "admin" && target.status !== "locked") {
+                const activeAdmins = latest.users.filter((u) => u.role === "admin" && u.status !== "locked");
+                if (activeAdmins.length <= 1) {
+                  showToast("Hệ thống cần giữ lại ít nhất 1 Admin đang hoạt động.", "error");
+                  return;
+                }
+              }
+
+              const roleLabel = nextRole === "admin" ? "Admin" : "Bệnh nhân (User)";
+              openConfirmModal(
+                "Chuyển đổi vai trò",
+                `Bạn có chắc chắn muốn chuyển tài khoản ${target.email} sang vai trò ${roleLabel}?`,
+                () => {
+                  const dbNow = loadDB();
+                  const userNow = dbNow.users.find((u) => Number(u.id) === id);
+                  if (!userNow || Number(userNow.id) === Number(currentAdmin.id)) return;
+                  if (userNow.role === "admin" && nextRole === "user" && userNow.status !== "locked") {
+                    const activeAdmins = dbNow.users.filter((u) => u.role === "admin" && u.status !== "locked");
+                    if (activeAdmins.length <= 1) {
+                      showToast("Hệ thống cần giữ lại ít nhất 1 Admin đang hoạt động.", "error");
+                      return;
+                    }
+                  }
+                  userNow.role = nextRole;
+                  saveDB(dbNow);
+                  showToast(`Đã chuyển ${userNow.email} sang vai trò ${roleLabel}.`, "success");
+                  drawRows();
+                }
+              );
+            };
+          });
+
+          // Khóa / Mở khóa (chặn khóa Admin cuối cùng)
+          tbody.querySelectorAll(".btn-toggle-u").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const latest = loadDB();
+              const target = latest.users.find((u) => Number(u.id) === id);
+              if (!target || Number(target.id) === Number(currentAdmin.id)) return;
+
+              const willLock = target.status !== "locked";
+              if (willLock && target.role === "admin") {
+                const activeAdmins = latest.users.filter((u) => u.role === "admin" && u.status !== "locked");
+                if (activeAdmins.length <= 1) {
+                  showToast("Không thể khóa Admin đang hoạt động cuối cùng.", "error");
+                  return;
+                }
+              }
+
+              target.status = willLock ? "locked" : "active";
+              saveDB(latest);
+              showToast(willLock ? `Đã khóa tài khoản ${target.email}.` : `Đã mở khóa ${target.email}.`, "info");
+              drawRows();
+            };
+          });
+
+          // Xóa tài khoản (chặn xóa Admin cuối cùng)
+          tbody.querySelectorAll(".btn-del-u").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const latest = loadDB();
+              const target = latest.users.find((u) => Number(u.id) === id);
+              if (!target || Number(target.id) === Number(currentAdmin.id)) return;
+
+              if (target.role === "admin" && target.status !== "locked") {
+                const activeAdmins = latest.users.filter((u) => u.role === "admin" && u.status !== "locked");
+                if (activeAdmins.length <= 1) {
+                  showToast("Không thể xóa Admin đang hoạt động cuối cùng.", "error");
+                  return;
+                }
+              }
+
+              openConfirmModal("Xóa tài khoản", "Bạn chắc chắn muốn xóa tài khoản người dùng này?", () => {
+                const dbNow = loadDB();
+                dbNow.users = dbNow.users.filter((u) => Number(u.id) !== id);
+                saveDB(dbNow);
+                showToast("Đã xóa tài khoản.", "info");
+                drawRows();
+              });
+            };
+          });
+        }
+
+        document.getElementById("au-q").addEventListener("input", drawRows);
+        document.getElementById("au-role").addEventListener("change", drawRows);
+        document.getElementById("au-status").addEventListener("change", drawRows);
+        drawRows();
+      }
+
+      /* ============ 8. TIN NHẮN LIÊN HỆ ============ */
+      function renderMessagesTab() {
+        content.innerHTML = `
+          <div class="admin-page-head">
+            <h1>Tin nhắn liên hệ</h1>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Người gửi</th>
+                  <th>Liên hệ</th>
+                  <th>Chủ đề</th>
+                  <th>Nội dung</th>
+                  <th>Ngày gửi</th>
+                  <th>Trạng thái</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="am-body"></tbody>
+            </table>
+          </div>
+        `;
+
+        function drawRows() {
+          const db = loadDB();
+          const list = db.messages || [];
+          const tbody = document.getElementById("am-body");
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Chưa có tin nhắn liên hệ nào từ trang Liên hệ.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.map((m) => `
+            <tr>
+              <td><strong>${m.id}</strong></td>
+              <td><strong>${escapeHTML(m.name)}</strong></td>
+              <td><small>${escapeHTML(m.phone)}<br />${escapeHTML(m.email)}</small></td>
+              <td>${escapeHTML(m.subject)}</td>
+              <td class="truncate-cell">${escapeHTML(m.message)}</td>
+              <td>${formatDateVN(m.createdAt)}</td>
+              <td>${m.status === "new" ? `<span class="badge badge-new">Mới</span>` : `<span class="badge badge-read">Đã đọc</span>`}</td>
+              <td>
+                <div class="action-group">
+                  <button type="button" class="btn btn-outline btn-sm btn-view-msg" data-id="${m.id}">Xem</button>
+                  <button type="button" class="btn btn-danger btn-sm btn-del-msg" data-id="${m.id}">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          `).join("");
+
+          tbody.querySelectorAll(".btn-view-msg").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              const latest = loadDB();
+              const msg = (latest.messages || []).find((x) => Number(x.id) === id);
+              if (!msg) return;
+              if (msg.status === "new") {
+                msg.status = "read";
+                saveDB(latest);
+                updateBadges();
+                drawRows();
+              }
+              openDetailModal(
+                `Tin nhắn #${msg.id} — ${msg.subject}`,
+                `
+                  <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;display:grid;gap:8px;">
+                    <div><strong>Người gửi:</strong> ${escapeHTML(msg.name)}</div>
+                    <div><strong>SĐT:</strong> ${escapeHTML(msg.phone)}</div>
+                    <div><strong>Email:</strong> ${escapeHTML(msg.email)}</div>
+                    <div><strong>Ngày gửi:</strong> ${formatDateVN(msg.createdAt)}</div>
+                    <hr style="border:none;border-top:1px solid #e5e7eb;" />
+                    <div style="white-space:pre-line;">${escapeHTML(msg.message)}</div>
+                  </div>
+                `
+              );
+            };
+          });
+          tbody.querySelectorAll(".btn-del-msg").forEach((b) => {
+            b.onclick = () => {
+              const id = Number(b.dataset.id);
+              openConfirmModal("Xóa tin nhắn", `Xóa tin nhắn #${id}?`, () => {
+                const latest = loadDB();
+                latest.messages = (latest.messages || []).filter((x) => Number(x.id) !== id);
+                saveDB(latest);
+                showToast("Đã xóa tin nhắn.", "info");
+                updateBadges();
+                drawRows();
+              });
+            };
+          });
+        }
+
+        drawRows();
+      }
+
+      switchTab("dashboard");
+    }
+  </script>
+</body>
+</html>

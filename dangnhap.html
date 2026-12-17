@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập &amp; Đăng ký - MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .auth-section {
+      padding: 46px 0 64px;
+      background: linear-gradient(180deg, #f0f7ff 0%, #f8fafc 100%);
+      min-height: calc(100vh - 200px);
+      display: flex;
+      align-items: center;
+    }
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 28px;
+      max-width: 980px;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+    .auth-intro {
+      background: linear-gradient(145deg, #1677ff 0%, #0f52ba 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(22, 119, 255, 0.22);
+    }
+    .auth-intro h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.28;
+      margin-bottom: 12px;
+    }
+    .auth-intro p {
+      opacity: 0.92;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .auth-perks {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      display: grid;
+      gap: 12px;
+    }
+    .auth-perks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 11px 14px;
+      border-radius: 12px;
+    }
+    .auth-intro-foot {
+      font-size: 0.86rem;
+      opacity: 0.86;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding-top: 14px;
+    }
+    .auth-card {
+      background: #fff;
+      border: 1px solid var(--border, #e5e7eb);
+      border-radius: 18px;
+      padding: 30px 30px 28px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: #1677ff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .auth-pane {
+      display: none;
+    }
+    .auth-pane.active {
+      display: block;
+    }
+    .first-admin-box {
+      background: #e8f2ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .auth-form {
+      display: grid;
+      gap: 14px;
+    }
+    .auth-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-wrap .form-control {
+      padding-right: 64px;
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .pw-toggle:hover {
+      color: #1677ff;
+      background: #f0f7ff;
+    }
+    .auth-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #4b5563;
+      cursor: pointer;
+    }
+    .remember-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: #1677ff;
+    }
+    .auth-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #1677ff;
+      font-weight: 600;
+      font-size: inherit;
+      cursor: pointer;
+    }
+    .auth-link-btn:hover {
+      text-decoration: underline;
+    }
+    .auth-switch-note {
+      text-align: center;
+      font-size: 0.89rem;
+      color: #64748b;
+      margin-top: 14px;
+    }
+    .auth-error {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+    .auth-error.show {
+      display: block;
+    }
+    .already-logged-card {
+      max-width: 520px;
+      margin: 24px auto;
+      text-align: center;
+      padding: 36px 28px;
+    }
+    @media (max-width: 820px) {
+      .auth-grid {
+        grid-template-columns: 1fr;
+      }
+      .auth-intro {
+        padding: 28px 24px;
+      }
+      .auth-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="auth-section">
+      <div class="container" style="width:100%;">
+        <!-- Khối hiển thị nếu người dùng đã đăng nhập -->
+        <div id="auth-already-logged" class="card already-logged-card" style="display:none;">
+          <div style="font-size:2.4rem;margin-bottom:10px;">👋</div>
+          <h1 style="font-size:1.5rem;margin-bottom:8px;">Bạn đã đăng nhập</h1>
+          <p style="color:#4b5563;margin-bottom:20px;">
+            Tài khoản: <strong id="al-name"></strong>
+            (<span id="al-role"></span>)
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a id="al-goto" href="user.html" class="btn btn-primary">Đi tới trang quản lý</a>
+            <button type="button" id="al-logout" class="btn btn-outline">Đăng xuất</button>
+          </div>
+        </div>
+
+        <!-- Khối Đăng nhập / Đăng ký -->
+        <div id="auth-grid" class="auth-grid">
+          <div class="auth-intro">
+            <div>
+              <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.18);padding:6px 12px;border-radius:99px;font-size:0.82rem;font-weight:700;margin-bottom:18px;">
+                <span>+</span><span>Hệ thống đặt lịch MediCare</span>
+              </div>
+              <h1>Chủ động đặt lịch khám nhanh chóng &amp; minh bạch</h1>
+              <p>
+                Quản lý lịch hẹn cá nhân, theo dõi trạng thái xác nhận từ phòng khám và gửi đánh giá bác sĩ trực tuyến trên một nền tảng duy nhất.
+              </p>
+              <ul class="auth-perks">
+                <li><span>📅</span><span>Theo dõi lịch sử khám và hủy lịch chờ xác nhận dễ dàng</span></li>
+                <li><span>⭐</span><span>Gửi đánh giá chất lượng bác sĩ sau mỗi lần khám</span></li>
+                <li><span>🛡️</span><span>Phân quyền rõ ràng giữa Bệnh nhân và Quản trị viên</span></li>
+              </ul>
+            </div>
+            <div class="auth-intro-foot">
+              Cần hỗ trợ tài khoản? Gọi hotline <strong>0379 086 095</strong> hoặc truy cập mục <a href="lienhe.html" style="color:#fff;font-weight:700;text-decoration:underline;">Liên hệ</a>.
+            </div>
+          </div>
+
+          <div class="auth-card">
+            <div class="auth-tabs" role="tablist">
+              <button type="button" class="auth-tab active" data-mode="login" role="tab">Đăng nhập</button>
+              <button type="button" class="auth-tab" data-mode="register" role="tab">Đăng ký</button>
+            </div>
+
+
+
+            <!-- Tab Đăng nhập -->
+            <div id="pane-login" class="auth-pane active">
+              <div id="lg-error" class="auth-error" style="margin-bottom:12px;"></div>
+              <form id="login-form" class="auth-form" novalidate>
+                <div class="form-group">
+                  <label for="lg-email">Email <span style="color:#e53935;">*</span></label>
+                  <input type="email" id="lg-email" class="form-control" placeholder="ten@email.com" autocomplete="email" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="lg-password">Mật khẩu <span style="color:#e53935;">*</span></label>
+                  <div class="pw-wrap">
+                    <input type="password" id="lg-password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+                    <button type="button" class="pw-toggle" data-target="lg-password">Hiện</button>
+                  </div>
+                </div>
+
+                <div class="auth-options">
+                  <label class="remember-label">
+                    <input type="checkbox" id="lg-remember" checked />
+                    <span>Ghi nhớ đăng nhập</span>
+                  </label>
+                  <button type="button" id="forgot-link" class="auth-link-btn">Quên mật khẩu?</button>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="width:100%;padding:12px;">Đăng nhập</button>
+              </form>
+              <p class="auth-switch-note">
+                Chưa có tài khoản?
+                <button type="button" class="auth-link-btn switch-link" data-mode="register">Đăng ký ngay</button>
+              </p>
+            </div>
+
+            <!-- Tab Đăng ký -->
+            <div id="pane-register" class="auth-pane">
+              <div id="rg-error" class="auth-error" style="margin-bottom:12px;"></div>
+              <form id="register-form" class="auth-form" novalidate>
+                <div class="form-group">
+                  <label for="rg-name">Họ và tên <span style="color:#e53935;">*</span></label>
+                  <input type="text" id="rg-name" class="form-control" placeholder="Nguyễn Văn A" autocomplete="name" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="rg-email">Email <span style="color:#e53935;">*</span></label>
+                  <input type="email" id="rg-email" class="form-control" placeholder="ten@email.com" autocomplete="email" required />
+                </div>
+
+                <div class="auth-row-2">
+                  <div class="form-group">
+                    <label for="rg-phone">Số điện thoại <span style="color:#e53935;">*</span></label>
+                    <input type="tel" id="rg-phone" class="form-control" placeholder="09xx xxx xxx" autocomplete="tel" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="rg-dob">Ngày sinh</label>
+                    <input type="date" id="rg-dob" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="auth-row-2">
+                  <div class="form-group">
+                    <label for="rg-password">Mật khẩu <span style="color:#e53935;">*</span></label>
+                    <div class="pw-wrap">
+                      <input type="password" id="rg-password" class="form-control" placeholder="Ít nhất 6 ký tự" minlength="6" autocomplete="new-password" required />
+                      <button type="button" class="pw-toggle" data-target="rg-password">Hiện</button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="rg-confirm">Nhập lại mật khẩu <span style="color:#e53935;">*</span></label>
+                    <div class="pw-wrap">
+                      <input type="password" id="rg-confirm" class="form-control" placeholder="Xác nhận mật khẩu" minlength="6" autocomplete="new-password" required />
+                      <button type="button" class="pw-toggle" data-target="rg-confirm">Hiện</button>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-green btn-block" style="width:100%;padding:12px;">Tạo tài khoản</button>
+              </form>
+              <p class="auth-switch-note">
+                Đã có tài khoản?
+                <button type="button" class="auth-link-btn switch-link" data-mode="login">Đăng nhập</button>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    initPublicLayout("");
+
+    const rgDob = document.getElementById("rg-dob");
+    if (rgDob) rgDob.max = getTodayISO();
+
+    const currentUser = getCurrentUser();
+    const alreadyBox = document.getElementById("auth-already-logged");
+    const authGrid = document.getElementById("auth-grid");
+
+    if (currentUser) {
+      authGrid.style.display = "none";
+      alreadyBox.style.display = "block";
+      document.getElementById("al-name").textContent = currentUser.name;
+      document.getElementById("al-role").textContent =
+        currentUser.role === "admin" ? "Quản trị viên" : "Bệnh nhân";
+      const gotoBtn = document.getElementById("al-goto");
+      gotoBtn.href = currentUser.role === "admin" ? "admin.html" : "user.html";
+      gotoBtn.textContent =
+        currentUser.role === "admin" ? "Mở MediCare Admin" : "Mở Trang Bệnh nhân";
+      document.getElementById("al-logout").addEventListener("click", logoutUser);
+    } else {
+      initAuthPage();
+    }
+
+    function initAuthPage() {
+      const tabBtns = document.querySelectorAll(".auth-tab");
+      const panes = {
+        login: document.getElementById("pane-login"),
+        register: document.getElementById("pane-register")
+      };
+      const lgError = document.getElementById("lg-error");
+      const rgError = document.getElementById("rg-error");
+      const firstAdminNotice = document.getElementById("first-admin-notice");
+
+      function updateFirstAdminNotice() {
+        const db = loadDB();
+        firstAdminNotice.style.display = db.users.length === 0 ? "block" : "none";
+      }
+
+      function clearErrors() {
+        lgError.textContent = "";
+        lgError.classList.remove("show");
+        rgError.textContent = "";
+        rgError.classList.remove("show");
+      }
+
+      function showBoxError(el, msg) {
+        el.textContent = msg;
+        el.classList.add("show");
+        showToast(msg, "error");
+      }
+
+      function switchMode(mode) {
+        clearErrors();
+        const target = mode === "register" ? "register" : "login";
+        tabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === target));
+        panes.login.classList.toggle("active", target === "login");
+        panes.register.classList.toggle("active", target === "register");
+        updateFirstAdminNotice();
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+      document.querySelectorAll(".switch-link").forEach((btn) => {
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+
+      // Hiện / ẩn mật khẩu
+      document.querySelectorAll(".pw-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          const isHidden = input.type === "password";
+          input.type = isHidden ? "text" : "password";
+          btn.textContent = isHidden ? "Ẩn" : "Hiện";
+        });
+      });
+
+      // Hỗ trợ quên mật khẩu
+      document.getElementById("forgot-link").addEventListener("click", () => {
+        showToast("Vui lòng liên hệ quản trị viên hoặc gọi hotline 0123 456 789 để được cấp lại mật khẩu.", "info");
+      });
+
+      // Mở tab theo URL (?mode=register hoặc #register)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "register" || window.location.hash === "#register") {
+        switchMode("register");
+      } else if (loadDB().users.length === 0) {
+        // Khi chưa có tài khoản nào, gợi ý mở thẳng tab Đăng ký
+        switchMode("register");
+      } else {
+        updateFirstAdminNotice();
+      }
+
+      // Xử lý Đăng nhập
+      document.getElementById("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const email = document.getElementById("lg-email").value.trim().toLowerCase();
+        const password = document.getElementById("lg-password").value;
+        const remember = document.getElementById("lg-remember").checked;
+
+        if (!email || !password) {
+          showBoxError(lgError, "Vui lòng nhập đầy đủ email và mật khẩu.");
+          return;
+        }
+
+        const db = loadDB();
+
+        const user = db.users.find(
+          (u) => String(u.email || "").trim().toLowerCase() === email
+        );
+        if (!user || user.password !== password) {
+          showBoxError(lgError, "Email hoặc mật khẩu không chính xác.");
+          return;
+        }
+
+        if (user.status === "locked") {
+          showBoxError(lgError, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+          return;
+        }
+
+        setCurrentUser(user, remember);
+        showToast(`Xin chào ${user.name}!`, "success");
+        setTimeout(() => {
+          window.location.href = user.role === "admin" ? "admin.html" : "user.html";
+        }, 450);
+      });
+
+      // Xử lý Đăng ký
+      document.getElementById("register-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const name = document.getElementById("rg-name").value.trim();
+        const email = document.getElementById("rg-email").value.trim().toLowerCase();
+        const phone = document.getElementById("rg-phone").value.trim();
+        const dob = document.getElementById("rg-dob").value;
+        const password = document.getElementById("rg-password").value;
+        const confirm = document.getElementById("rg-confirm").value;
+
+        if (name.length < 2) {
+          showBoxError(rgError, "Vui lòng nhập họ và tên hợp lệ.");
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showBoxError(rgError, "Địa chỉ email không hợp lệ.");
+          return;
+        }
+        if (!/^[0-9+\s()-]{8,15}$/.test(phone)) {
+          showBoxError(rgError, "Số điện thoại không hợp lệ.");
+          return;
+        }
+        if (password.length < 6) {
+          showBoxError(rgError, "Mật khẩu phải có ít nhất 6 ký tự.");
+          return;
+        }
+        if (password !== confirm) {
+          showBoxError(rgError, "Mật khẩu xác nhận không khớp.");
+          return;
+        }
+
+        const db = loadDB();
+        const exists = db.users.some(
+          (u) => String(u.email || "").trim().toLowerCase() === email
+        );
+        if (exists) {
+          showBoxError(rgError, "Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc đăng nhập.");
+          return;
+        }
+
+        const isFirstUser = db.users.length === 0;
+        const newUser = {
+          id: nextId(db.users),
+          name,
+          email,
+          phone,
+          dob,
+          address: "",
+          password,
+          role: isFirstUser ? "admin" : "user",
+          status: "active",
+          createdAt: getTodayISO()
+        };
+
+        db.users.push(newUser);
+        saveDB(db);
+        setCurrentUser(newUser, true);
+
+        showToast(
+          isFirstUser
+            ? "Đăng ký thành công!"
+            : "Đăng ký tài khoản thành công!",
+          "success"
+        );
+        setTimeout(() => {
+          window.location.href = isFirstUser ? "admin.html" : "user.html";
+        }, 550);
+      });
+    }
+  </script>
+</body>
+</html>
